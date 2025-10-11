@@ -48,7 +48,7 @@ interface PCControllerChatProps {
 }
 
 export function PCControllerChat({ sessionToken }: PCControllerChatProps) {
-  const [pcUrl, setPcUrl] = useState('http://localhost:8000')
+  const [pcUrl, setPcUrl] = useState(import.meta.env.VITE_DEFAULT_PC_URL || 'http://localhost:8000')
   const [username, setUsername] = useState('admin')
   const [password, setPassword] = useState('admin123')
   const [aiProvider, setAiProvider] = useState<'redpill' | 'anthropic'>('redpill')

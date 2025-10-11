@@ -1,18 +1,16 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { AuthPage } from './components/auth-page'
-import { WalletManager } from './components/wallet-manager'
 import { ProfileCard } from './components/profile-card'
 import { type NetworkConfig, NETWORKS } from './components/network-switcher'
 import { SignMessageCard } from './components/sign-message-card'
 import { VerifySignatureCard } from './components/verify-signature-card'
-import { DeployTokenCard } from './components/deploy-token-card'
-import { SendTokensCard } from './components/send-tokens-card'
 import { PCControllerChat } from './components/pc-controller-chat'
+import { PCControllerMobile } from './components/pc-controller-mobile'
 import { ContractInteraction } from './components/contract-interaction'
 import { AuditLog } from './components/audit-log'
-import { ArrowLeft } from 'lucide-react'
-import { Button } from './components/ui/button'
+import { PWAInstallPrompt } from './components/pwa-install-prompt'
+import { BottomNavigation } from './components/bottom-navigation'
 
 // Use relative URLs so Vite proxy handles routing
 const API_BASE_URL = ''
@@ -22,7 +20,7 @@ function App() {
   const [userId, setUserId] = useState<string | null>(null)
   const [sessionToken, setSessionToken] = useState<string | null>(null)
   const [currentNetwork, setCurrentNetwork] = useState<NetworkConfig>(NETWORKS[0])
-  const [currentView, setCurrentView] = useState<'home' | 'sign' | 'verify' | 'deploy' | 'send' | 'contract' | 'audit' | 'pc'>('home')
+  const [currentView, setCurrentView] = useState<'home' | 'sign' | 'verify' | 'contract' | 'pc' | 'audit'>('home')
 
   // Initialize from localStorage on mount
   useEffect(() => {
@@ -36,17 +34,6 @@ function App() {
       setWalletAddress(storedWalletAddress)
     }
   }, [])
-
-  const handlePasskeySuccess = (data: { userId: string; email: string; walletAddress: string }) => {
-    setWalletAddress(data.walletAddress)
-    setUserId(data.userId)
-    // Read session token from localStorage (set by usePasskey hook)
-    const storedToken = localStorage.getItem('session_token')
-    if (storedToken) {
-      setSessionToken(storedToken)
-    }
-    console.log('Passkey auth successful:', data)
-  }
 
   const handleDisconnect = () => {
     setWalletAddress(null)
@@ -114,43 +101,6 @@ function App() {
       recoveredAddress: data.recoveredAddress,
       user: data.user,
     }
-  }
-
-  const handleDeployToken = async (params: {
-    name: string
-    symbol: string
-    totalSupply: string
-    initialMintPercentage: number
-  }): Promise<{ hash: string; contractAddress: string }> => {
-    if (!userId) throw new Error('No user ID')
-
-    // This would call the backend to deploy the contract
-    // For now, simulate a successful deployment
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        resolve({
-          hash: '0x' + Math.random().toString(16).substring(2, 66),
-          contractAddress: '0x' + Math.random().toString(16).substring(2, 42),
-        })
-      }, 3000)
-    })
-  }
-
-  const handleSendTokens = async (params: {
-    tokenAddress: string
-    recipient: string
-    amount: string
-  }): Promise<{ hash: string }> => {
-    if (!userId) throw new Error('No user ID')
-
-    // Use contract execution for ERC20 transfer
-    const result = await handleExecuteContract(
-      params.tokenAddress,
-      'transfer',
-      [params.recipient, params.amount]
-    )
-
-    return { hash: result.hash || '0x' }
   }
 
   const handleExecuteContract = async (
@@ -274,16 +224,7 @@ function App() {
   const ActionView = () => {
     if (currentView === 'sign' && walletAddress) {
       return (
-        <div className="space-y-6">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setCurrentView('home')}
-            className="mb-2"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back
-          </Button>
+        <div className="space-y-4">
           <SignMessageCard onSign={handleSignMessage} walletAddress={walletAddress} />
         </div>
       )
@@ -291,75 +232,15 @@ function App() {
 
     if (currentView === 'verify' && walletAddress) {
       return (
-        <div className="space-y-6">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setCurrentView('home')}
-            className="mb-2"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back
-          </Button>
+        <div className="space-y-4">
           <VerifySignatureCard onVerify={handleVerifySignature} />
-        </div>
-      )
-    }
-
-    if (currentView === 'deploy' && walletAddress) {
-      return (
-        <div className="space-y-6">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setCurrentView('home')}
-            className="mb-2"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back
-          </Button>
-          <DeployTokenCard
-            onDeploy={handleDeployToken}
-            walletAddress={walletAddress}
-            network={currentNetwork}
-          />
-        </div>
-      )
-    }
-
-    if (currentView === 'send' && walletAddress) {
-      return (
-        <div className="space-y-6">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setCurrentView('home')}
-            className="mb-2"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back
-          </Button>
-          <SendTokensCard
-            onSend={handleSendTokens}
-            walletAddress={walletAddress}
-            network={currentNetwork}
-          />
         </div>
       )
     }
 
     if (currentView === 'contract' && walletAddress) {
       return (
-        <div className="space-y-6">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setCurrentView('home')}
-            className="mb-2"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back
-          </Button>
+        <div className="space-y-4">
           <ContractInteraction
             walletAddress={walletAddress}
             network={currentNetwork}
@@ -371,113 +252,88 @@ function App() {
 
     if (currentView === 'audit' && walletAddress) {
       return (
-        <div className="space-y-6">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setCurrentView('home')}
-            className="mb-2"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back
-          </Button>
+        <div className="space-y-4">
           <AuditLog sessionToken={sessionToken} />
         </div>
       )
     }
 
     if (currentView === 'pc' && walletAddress) {
+      // Check if mobile viewport
+      const isMobile = window.innerWidth < 768
+
+      if (isMobile) {
+        // Mobile: Full-screen experience
+        return <PCControllerMobile sessionToken={sessionToken || undefined} />
+      }
+
+      // Desktop: Traditional layout
       return (
-        <div className="space-y-6">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setCurrentView('home')}
-            className="mb-2"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back
-          </Button>
-          <PCControllerChat sessionToken={sessionToken} />
+        <div className="space-y-4">
+          <PCControllerChat sessionToken={sessionToken || undefined} />
         </div>
       )
     }
 
-    // Home view - show action buttons in grid
+    // Home view - show welcome and quick actions
     return (
-      <div className="space-y-3 md:space-y-4">
-        <h2 className="text-lg md:text-xl font-semibold">Actions</h2>
+      <div className="space-y-6">
+        <div className="text-center py-8">
+          <h2 className="text-2xl md:text-3xl font-bold mb-3">
+            Welcome to The Accountant
+          </h2>
+          <p className="text-muted-foreground text-sm md:text-base max-w-2xl mx-auto">
+            TEE-powered deterministic key management with hardware-backed security.
+            Use the navigation below to sign messages, verify signatures, and more.
+          </p>
+        </div>
+
+        {/* Quick Actions Grid - Optional home screen cards */}
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
-          <Button
-            variant="outline"
-            className="flex flex-col items-center justify-center h-24 md:h-32 p-3 md:p-4"
+          <button
             onClick={() => setCurrentView('sign')}
-            disabled={!walletAddress}
+            className="flex flex-col items-center justify-center p-6 rounded-xl bg-card/50 border border-border hover:border-primary/50 hover:bg-card transition-all"
           >
-            <div className="text-2xl md:text-3xl mb-2">📝</div>
-            <div className="font-semibold text-xs md:text-sm text-center">Sign Message</div>
-          </Button>
+            <div className="text-3xl mb-2">📝</div>
+            <div className="font-semibold text-sm">Sign Message</div>
+          </button>
 
-          <Button
-            variant="outline"
-            className="flex flex-col items-center justify-center h-24 md:h-32 p-3 md:p-4"
+          <button
             onClick={() => setCurrentView('verify')}
-            disabled={!walletAddress}
+            className="flex flex-col items-center justify-center p-6 rounded-xl bg-card/50 border border-border hover:border-primary/50 hover:bg-card transition-all"
           >
-            <div className="text-2xl md:text-3xl mb-2">✅</div>
-            <div className="font-semibold text-xs md:text-sm text-center">Verify Signature</div>
-          </Button>
+            <div className="text-3xl mb-2">✅</div>
+            <div className="font-semibold text-sm">Verify</div>
+          </button>
 
-          <Button
-            variant="outline"
-            className="flex flex-col items-center justify-center h-24 md:h-32 p-3 md:p-4"
-            onClick={() => setCurrentView('deploy')}
-            disabled={!walletAddress}
-          >
-            <div className="text-2xl md:text-3xl mb-2">🚀</div>
-            <div className="font-semibold text-xs md:text-sm text-center">Deploy Token</div>
-          </Button>
-
-          <Button
-            variant="outline"
-            className="flex flex-col items-center justify-center h-24 md:h-32 p-3 md:p-4"
-            onClick={() => setCurrentView('send')}
-            disabled={!walletAddress}
-          >
-            <div className="text-2xl md:text-3xl mb-2">💸</div>
-            <div className="font-semibold text-xs md:text-sm text-center">Send Tokens</div>
-          </Button>
-
-          <Button
-            variant="outline"
-            className="flex flex-col items-center justify-center h-24 md:h-32 p-3 md:p-4"
+          <button
             onClick={() => setCurrentView('contract')}
-            disabled={!walletAddress}
+            className="flex flex-col items-center justify-center p-6 rounded-xl bg-card/50 border border-border hover:border-primary/50 hover:bg-card transition-all"
           >
-            <div className="text-2xl md:text-3xl mb-2">📋</div>
-            <div className="font-semibold text-xs md:text-sm text-center">Contract</div>
-          </Button>
+            <div className="text-3xl mb-2">📋</div>
+            <div className="font-semibold text-sm">Contract</div>
+          </button>
 
-          <Button
-            variant="outline"
-            className="flex flex-col items-center justify-center h-24 md:h-32 p-3 md:p-4"
+          <button
             onClick={() => setCurrentView('pc')}
-            disabled={!walletAddress}
+            className="flex flex-col items-center justify-center p-6 rounded-xl bg-card/50 border border-border hover:border-primary/50 hover:bg-card transition-all"
           >
-            <div className="text-2xl md:text-3xl mb-2">🖥️</div>
-            <div className="font-semibold text-xs md:text-sm text-center">PC Control</div>
-          </Button>
+            <div className="text-3xl mb-2">🖥️</div>
+            <div className="font-semibold text-sm">PC Control</div>
+          </button>
 
-          <Button
-            variant="outline"
-            className="flex flex-col items-center justify-center h-24 md:h-32 p-3 md:p-4"
+          <button
             onClick={() => setCurrentView('audit')}
-            disabled={!walletAddress}
+            className="flex flex-col items-center justify-center p-6 rounded-xl bg-card/50 border border-border hover:border-primary/50 hover:bg-card transition-all"
           >
-            <div className="text-2xl md:text-3xl mb-2">🔒</div>
-            <div className="font-semibold text-xs md:text-sm text-center">Audit Log</div>
-          </Button>
+            <div className="text-3xl mb-2">🔒</div>
+            <div className="font-semibold text-sm">Audit Log</div>
+          </button>
 
+          <div className="flex flex-col items-center justify-center p-6 rounded-xl bg-card/50 border border-border opacity-50">
+            <div className="text-3xl mb-2">🚀</div>
+            <div className="font-semibold text-sm text-muted-foreground">More Soon</div>
+          </div>
         </div>
       </div>
     )
@@ -520,7 +376,7 @@ function App() {
       </header>
 
       {/* Main Content */}
-      <div className="max-w-5xl mx-auto px-4 py-4 md:py-8">
+      <div className="max-w-5xl mx-auto px-4 py-4 md:py-8 pb-24">
         <div className="space-y-4 md:space-y-6">
           {/* Top Profile Card */}
           {walletAddress ? (
@@ -551,24 +407,16 @@ function App() {
         </div>
       </div>
 
-      {/* Footer */}
-      <footer className="mt-8 md:mt-16 border-t border-border bg-card/30 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-4 py-6 md:py-8">
-          <div className="flex flex-col items-center justify-center gap-2">
-            <div className="text-xs md:text-sm text-muted-foreground text-center">
-              Powered by{' '}
-              <a
-                href="https://phala.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline"
-              >
-                🔒 Phala Cloud
-              </a>
-            </div>
-          </div>
-        </div>
-      </footer>
+      {/* Bottom Navigation */}
+      {walletAddress && (
+        <BottomNavigation
+          activeTab={currentView}
+          onTabChange={setCurrentView}
+        />
+      )}
+
+      {/* PWA Install Prompt */}
+      <PWAInstallPrompt />
     </div>
   )
 }

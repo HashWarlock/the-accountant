@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { usePasskey } from '../hooks/usePasskey'
 
 const API_BASE_URL = ''
 
@@ -22,6 +23,16 @@ export function AuthPage() {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
+
+  // Passkey hook
+  const {
+    registerPasskey,
+    authenticatePasskey,
+    isRegistering,
+    isAuthenticating,
+    isPasskeySupported,
+    isPlatformAuthenticatorAvailable,
+  } = usePasskey()
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData(prev => ({
@@ -72,8 +83,48 @@ export function AuthPage() {
           window.location.reload()
         }, 1500)
       } else {
-        // Passkey authentication (placeholder)
-        setError('Passkey authentication coming soon!')
+        // Passkey authentication
+        if (!isPasskeySupported) {
+          setError('Passkeys are not supported on this device/browser')
+          return
+        }
+
+        if (mode === 'signup') {
+          // Register passkey
+          if (!formData.email || !formData.userId) {
+            setError('Email and User ID are required for passkey registration')
+            return
+          }
+
+          const result = await registerPasskey({
+            userId: formData.userId,
+            email: formData.email,
+          })
+
+          setSuccess(`Passkey registered! Wallet: ${result.walletAddress.slice(0, 10)}...`)
+
+          // Reload page to update App state
+          setTimeout(() => {
+            window.location.reload()
+          }, 1500)
+        } else {
+          // Authenticate with passkey
+          if (!formData.email) {
+            setError('Email is required for passkey login')
+            return
+          }
+
+          const result = await authenticatePasskey({
+            email: formData.email,
+          })
+
+          setSuccess(`Logged in! Wallet: ${result.walletAddress.slice(0, 10)}...`)
+
+          // Reload page to update App state
+          setTimeout(() => {
+            window.location.reload()
+          }, 1500)
+        }
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred')
@@ -83,7 +134,7 @@ export function AuthPage() {
   }
 
   return (
-    <div className="min-h-screen bg-stone-950 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
@@ -97,7 +148,7 @@ export function AuthPage() {
         </div>
 
         {/* Auth Card */}
-        <div className="bg-stone-900 rounded-3xl shadow-2xl overflow-hidden border border-stone-800">
+        <div className="bg-card rounded-3xl shadow-2xl overflow-hidden border border-border">
           {/* Mode Toggle */}
           <div className="flex border-b border-stone-800">
             <button
@@ -159,45 +210,55 @@ export function AuthPage() {
 
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-4">
-              {mode === 'signup' && method === 'password' && (
+              {/* Email field - required for passkey, optional for password */}
+              {(method === 'passkey' || mode === 'signup') && (
                 <div>
                   <label htmlFor="email" className="block text-sm font-medium text-stone-300 mb-2">
-                    Email
+                    Email {method === 'passkey' && <span className="text-red-400">*</span>}
                   </label>
                   <input
                     id="email"
                     name="email"
                     type="email"
-                    required
+                    required={method === 'passkey' || mode === 'signup'}
                     value={formData.email}
                     onChange={handleInputChange}
                     className="w-full px-4 py-3 bg-stone-800 border border-stone-700 rounded-xl text-white placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-[#cdfa50] focus:border-transparent transition-all"
                     placeholder="your@email.com"
                   />
+                  {method === 'passkey' && (
+                    <p className="mt-2 text-xs text-stone-500">
+                      Used to identify your passkey
+                    </p>
+                  )}
                 </div>
               )}
 
-              <div>
-                <label htmlFor="userId" className="block text-sm font-medium text-stone-300 mb-2">
-                  User ID
-                </label>
-                <input
-                  id="userId"
-                  name="userId"
-                  type="text"
-                  required
-                  value={formData.userId}
-                  onChange={handleInputChange}
-                  className="w-full px-4 py-3 bg-stone-800 border border-stone-700 rounded-xl text-white placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-[#cdfa50] focus:border-transparent transition-all"
-                  placeholder="your-username"
-                />
-                {mode === 'signup' && (
-                  <p className="mt-2 text-xs text-stone-500">
-                    Same user ID always generates the same wallet address
-                  </p>
-                )}
-              </div>
+              {/* User ID - only for signup with passkey */}
+              {(method === 'password' || (method === 'passkey' && mode === 'signup')) && (
+                <div>
+                  <label htmlFor="userId" className="block text-sm font-medium text-stone-300 mb-2">
+                    User ID
+                  </label>
+                  <input
+                    id="userId"
+                    name="userId"
+                    type="text"
+                    required
+                    value={formData.userId}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-3 bg-stone-800 border border-stone-700 rounded-xl text-white placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-[#cdfa50] focus:border-transparent transition-all"
+                    placeholder="your-username"
+                  />
+                  {mode === 'signup' && (
+                    <p className="mt-2 text-xs text-stone-500">
+                      Same user ID always generates the same wallet address
+                    </p>
+                  )}
+                </div>
+              )}
 
+              {/* Password field - only for password method */}
               {method === 'password' && (
                 <div>
                   <label htmlFor="password" className="block text-sm font-medium text-stone-300 mb-2">
@@ -222,6 +283,13 @@ export function AuthPage() {
                 </div>
               )}
 
+              {/* Passkey not supported warning */}
+              {method === 'passkey' && !isPasskeySupported && (
+                <div className="bg-yellow-500/10 border border-yellow-500/50 rounded-xl p-4">
+                  <p className="text-yellow-400 text-sm">⚠️ Passkeys are not supported on this device/browser</p>
+                </div>
+              )}
+
               {/* Error Message */}
               {error && (
                 <div className="bg-red-500/10 border border-red-500/50 rounded-xl p-4">
@@ -239,19 +307,21 @@ export function AuthPage() {
               {/* Submit Button */}
               <button
                 type="submit"
-                disabled={isLoading}
+                disabled={isLoading || isRegistering || isAuthenticating || (method === 'passkey' && !isPasskeySupported)}
                 className="w-full bg-gradient-to-r from-[#cdfa50] to-[#a8d840] hover:from-[#b8e540] hover:to-[#98c830] text-stone-950 font-bold py-4 px-6 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl"
               >
-                {isLoading ? (
+                {(isLoading || isRegistering || isAuthenticating) ? (
                   <span className="flex items-center justify-center gap-2">
                     <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                     </svg>
-                    Processing...
+                    {method === 'passkey' ? 'Waiting for passkey...' : 'Processing...'}
                   </span>
                 ) : (
-                  mode === 'signup' ? 'Create Account' : 'Login'
+                  method === 'passkey'
+                    ? (mode === 'signup' ? 'Register Passkey' : 'Login with Passkey')
+                    : (mode === 'signup' ? 'Create Account' : 'Login')
                 )}
               </button>
             </form>

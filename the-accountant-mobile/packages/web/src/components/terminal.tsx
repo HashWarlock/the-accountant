@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, forwardRef, useImperativeHandle } from 'react'
 import { Terminal } from 'xterm'
 import { FitAddon } from 'xterm-addon-fit'
 import 'xterm/css/xterm.css'
@@ -12,14 +12,33 @@ interface TerminalComponentProps {
   onDisconnect?: () => void
 }
 
-export function TerminalComponent({ baseUrl: initialBaseUrl, onConnect, onDisconnect }: TerminalComponentProps) {
+export const TerminalComponent = forwardRef<any, TerminalComponentProps>(({ baseUrl: initialBaseUrl, onConnect, onDisconnect }, ref) => {
   const terminalRef = useRef<HTMLDivElement>(null)
   const terminalInstance = useRef<Terminal | null>(null)
   const websocketRef = useRef<WebSocket | null>(null)
   const fitAddonRef = useRef<FitAddon | null>(null)
   const [connected, setConnected] = useState(false)
   const [sessionId, setSessionId] = useState<string | null>(null)
-  const [baseUrl, setBaseUrl] = useState(initialBaseUrl || 'http://localhost:8000')
+  const [baseUrl, setBaseUrl] = useState(initialBaseUrl || import.meta.env.VITE_DEFAULT_PC_URL || 'http://localhost:8000')
+
+  // Expose sendCommand method via ref
+  useImperativeHandle(ref, () => ({
+    sendCommand: (command: string) => {
+      if (websocketRef.current?.readyState === WebSocket.OPEN && terminalInstance.current) {
+        // Send command with newline
+        const commandWithNewline = command.trim() + '\n'
+        websocketRef.current.send(
+          JSON.stringify({
+            type: 'input',
+            data: commandWithNewline,
+          })
+        )
+      }
+    },
+    isConnected: () => connected,
+    connect: () => connect(),
+    disconnect: () => disconnect(),
+  }))
 
   useEffect(() => {
     if (!terminalRef.current) return
@@ -169,4 +188,6 @@ export function TerminalComponent({ baseUrl: initialBaseUrl, onConnect, onDiscon
       <div ref={terminalRef} className="flex-1 bg-[#1e1e1e]" />
     </div>
   )
-}
+})
+
+TerminalComponent.displayName = 'TerminalComponent'

@@ -362,6 +362,25 @@ ENABLE_ATTESTATION_UPLOAD=true
 EXPO_PUBLIC_API_ENDPOINT=https://api.yourapp.com
 ```
 
+## 📚 Documentation
+
+Complete documentation is available in the `/docs` directory:
+
+- **[Documentation Index](docs/README.md)** - Overview and navigation
+- **[Setup & Configuration](docs/setup/)** - Environment setup, configuration, migration
+- **[Testing](docs/testing/)** - Testing procedures and results
+- **[Architecture](docs/architecture/)** - Project structure and design
+- **[Web/PWA](docs/web/)** - Progressive Web App setup and deployment
+- **[Mobile/Native](docs/mobile/)** - Native app development and features
+
+### Quick Links
+
+- [Configuration Guide](docs/setup/CONFIGURATION.md) - Environment variables and security
+- [Mobile Platform Guide](docs/mobile/MOBILE_PLATFORM_GUIDE.md) - Complete mobile development guide
+- [PWA Setup](docs/web/PWA_SETUP.md) - Progressive Web App configuration
+- [PC Controller Mobile](docs/mobile/PC_CONTROLLER_MOBILE.md) - Mobile PC controller feature
+- [Testing Guide](docs/testing/TESTING_MOBILE_UI.md) - Testing procedures
+
 ## 🤝 Contributing
 
 1. Fork the repository

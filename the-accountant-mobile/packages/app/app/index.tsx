@@ -99,6 +99,16 @@ export default function HomeScreen() {
           >
             Verify Signature
           </Button>
+
+          <Button
+            mode="elevated"
+            onPress={() => router.push('/pc-controller')}
+            style={styles.button}
+            icon="console"
+            buttonColor="#1E293B"
+          >
+            PC Controller (Vibe Coding)
+          </Button>
         </View>
 
         {/* Features */}

@@ -78,6 +78,13 @@ export default function RootLayout() {
                 title: 'Audit Logs',
               }}
             />
+            <Stack.Screen
+              name="pc-controller"
+              options={{
+                title: 'PC Controller',
+                headerShown: false, // We have custom header in the component
+              }}
+            />
           </Stack>
         </PaperProvider>
       </DstackProvider>
