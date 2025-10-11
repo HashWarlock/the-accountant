@@ -4,7 +4,7 @@
   "description": "TEE-backed deterministic wallet with secure key management",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#2C3539",
+  "background_color": "#1C1C1C",
   "theme_color": "#CDFF6A",
   "orientation": "portrait-primary",
   "categories": ["finance", "productivity", "utilities"],
