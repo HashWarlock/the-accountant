@@ -1,0 +1,78 @@
+@startuml Code_Level
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Code Level - Key Derivation and Attestation Flow
+
+package "lib/dstack.ts" {
+    class DstackClient {
+        - clientInstance: DstackClient
+        + getDstackClient(): DstackClient
+        + getUserWalletKey(userId): GetKeyResponse
+        + generateAttestationQuote(publicKey): GetQuoteResponse
+        + getWalletKeyWithAttestation(userId, operation, data): KeyWithAttestation
+        + isTeeAvailable(): boolean
+    }
+
+    class KeyDerivation {
+        + createHash(userId): string
+        + buildPath(namespace, hash): string
+        + keyToHex(keyResponse): string
+    }
+}
+
+package "lib/wallet.ts" {
+    interface DstackWallet {
+        + userId: string
+        + address: string
+        + publicKey: string
+        + attestationQuote?: string
+        + signMessage(message): Promise<string>
+        + signTransaction(tx): Promise<string>
+    }
+
+    class WalletFactory {
+        + createWallet(userId): Promise<DstackWallet>
+        + createWalletWithAttestation(userId, operation, data): Promise<DstackWallet>
+    }
+}
+
+package "lib/audit.ts" {
+    class AuditLogger {
+        + createAuditLog(data): Promise<AuditLog>
+        + getUserAuditLogs(userId, options): Promise<AuditLog[]>
+        + getAllAuditLogs(options): Promise<AuditLog[]>
+        + getAuditStats(userId): Promise<Stats>
+    }
+}
+
+package "lib/phala-cloud.ts" {
+    class PhalaCloudClient {
+        + uploadQuoteToPhalaCloud(quote, eventLog, metadata): Promise<UploadResponse>
+        + getPhalaVerificationStatus(checksum): Promise<VerificationStatus>
+        + uploadAttestationQuote(quote, eventLog, metadata): Promise<CombinedResult>
+        + calculateQuoteChecksum(quote): string
+        + generateVerificationUrls(checksum): URLs
+    }
+
+    class RetryLogic {
+        - MAX_RETRY_ATTEMPTS: 3
+        - INITIAL_RETRY_DELAY: 1000ms
+        + sleep(ms): Promise<void>
+        + retryWithBackoff(fn): Promise<Result>
+    }
+}
+
+package "lib/db.ts" {
+    class PrismaClient {
+        + user: UserDelegate
+        + auditLog: AuditLogDelegate
+    }
+}
+
+WalletFactory --> DstackClient : uses
+WalletFactory --> KeyDerivation : uses
+AuditLogger --> PrismaClient : uses
+PhalaCloudClient --> RetryLogic : uses
+DstackClient --> KeyDerivation : uses
+
+@enduml

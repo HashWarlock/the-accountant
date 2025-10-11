@@ -2,7 +2,6 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
 import authRoutes from './routes/auth.js';
 import walletRoutes from './routes/wallet.js';
 import auditRoutes from './routes/audit.js';
@@ -11,6 +10,8 @@ import passkeyRoutes from './routes/passkey.js';
 import pcRoutes from './routes/pc.js';
 import { prisma } from './lib/db.js';
 import { isTeeAvailable, getTeeInfo } from './lib/dstack.js';
+import { globalRateLimit, adminRateLimit, auditRateLimit } from './middleware/rate-limit.js';
+import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -35,16 +36,8 @@ app.use(cors({
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Rate limiting
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // Limit each IP to 100 requests per windowMs
-  message: 'Too many requests from this IP, please try again later.',
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-
-app.use('/api/', limiter);
+// Global rate limiting for all API routes
+app.use('/api/', globalRateLimit);
 
 // Request logging middleware
 app.use((req, res, next) => {
@@ -95,43 +88,19 @@ app.get('/health', async (req, res) => {
   }
 });
 
-// API Routes
+// API Routes with endpoint-specific rate limiting
 app.use('/api/auth', authRoutes);
 app.use('/api/wallet', walletRoutes);
-app.use('/api/audit', auditRoutes);
-app.use('/api/admin', adminRoutes);
+app.use('/api/audit', auditRateLimit, auditRoutes);
+app.use('/api/admin', adminRateLimit, adminRoutes);
 app.use('/api/passkey', passkeyRoutes);
 app.use('/api/pc', pcRoutes);
 
 // 404 handler
-app.use((req, res) => {
-  res.status(404).json({
-    error: 'Not Found',
-    message: `Route ${req.method} ${req.path} not found`,
-    availableRoutes: [
-      'POST /api/auth/session',
-      'POST /api/auth/refresh',
-      'POST /api/wallet/signup',
-      'POST /api/wallet/sign',
-      'POST /api/wallet/verify',
-      'GET /api/wallet/keys',
-      'GET /api/audit/logs',
-      'GET /api/audit/export',
-      'GET /api/admin/users',
-      'GET /api/admin/stats',
-      'GET /health'
-    ]
-  });
-});
+app.use(notFoundHandler);
 
-// Error handling middleware
-app.use((err: Error, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  console.error('Unhandled error:', err);
-  res.status(500).json({
-    error: 'Internal Server Error',
-    message: process.env.NODE_ENV === 'development' ? err.message : 'An unexpected error occurred'
-  });
-});
+// Error handling middleware (must be last)
+app.use(errorHandler);
 
 // Graceful shutdown
 process.on('SIGTERM', async () => {

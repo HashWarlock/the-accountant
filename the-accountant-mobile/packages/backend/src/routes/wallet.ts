@@ -4,6 +4,8 @@ import { authenticateSession, AuthRequest, generateSessionToken } from '../middl
 import { createWalletWithAttestation } from '../lib/wallet.js';
 import { createAuditLog } from '../lib/audit.js';
 import { prisma } from '../lib/db.js';
+import { signupRateLimit, signingRateLimit, verificationRateLimit } from '../middleware/rate-limit.js';
+import { asyncHandler, ApiError } from '../middleware/error-handler.js';
 
 const router = Router();
 
@@ -34,195 +36,165 @@ const contractExecuteSchema = z.object({
 
 /**
  * POST /wallet/signup - Create new wallet and user
+ * Rate limit: 3 signups per hour
  */
-router.post('/signup', async (req, res) => {
-  try {
-    const { email, userId } = signupSchema.parse(req.body);
+router.post('/signup', signupRateLimit, asyncHandler(async (req, res) => {
+  const { email, userId } = signupSchema.parse(req.body);
 
-    // Check if user already exists
-    const existingUser = await prisma.user.findFirst({
-      where: {
-        OR: [{ email }, { userId }]
-      }
-    });
-
-    if (existingUser) {
-      return res.status(409).json({
-        error: 'User already exists',
-        field: existingUser.email === email ? 'email' : 'userId'
-      });
+  // Check if user already exists
+  const existingUser = await prisma.user.findFirst({
+    where: {
+      OR: [{ email }, { userId }]
     }
+  });
 
-    // Create wallet with attestation
-    console.log(`\n🔐 [Wallet] Creating wallet for new user: ${userId}`);
-    const wallet = await createWalletWithAttestation(userId, 'signup');
-
-    // Save user to database
-    const user = await prisma.user.create({
-      data: {
-        email,
-        userId,
-        pubKeyHex: wallet.pubKeyHex,
-        address: wallet.address,
-      },
-      select: {
-        id: true,
-        email: true,
-        userId: true,
-        address: true,
-        pubKeyHex: true,
-        createdAt: true,
-      }
+  if (existingUser) {
+    throw ApiError.conflict('User already exists', {
+      field: existingUser.email === email ? 'email' : 'userId'
     });
+  }
 
-    // Create audit log
-    await createAuditLog({
+  // Create wallet with attestation
+  console.log(`\n🔐 [Wallet] Creating wallet for new user: ${userId}`);
+  const wallet = await createWalletWithAttestation(userId, 'signup');
+
+  // Save user to database
+  const user = await prisma.user.create({
+    data: {
+      email,
+      userId,
+      pubKeyHex: wallet.pubKeyHex,
+      address: wallet.address,
+    },
+    select: {
+      id: true,
+      email: true,
+      userId: true,
+      address: true,
+      pubKeyHex: true,
+      createdAt: true,
+    }
+  });
+
+  // Create audit log
+  await createAuditLog({
+    userId: user.userId,
+    operation: 'signup',
+    attestationQuote: wallet.attestationQuote,
+    eventLog: wallet.eventLog,
+    attestationChecksum: wallet.attestationChecksum,
+    phalaVerificationUrl: wallet.phalaVerificationUrl,
+    t16zVerificationUrl: wallet.t16zVerificationUrl,
+    applicationData: {
+      namespace: process.env.APP_NAMESPACE || 'the-accountant-mobile',
+      timestamp: new Date().toISOString(),
+    },
+    address: user.address,
+    publicKey: user.pubKeyHex,
+  });
+
+  // Generate session token
+  const sessionToken = generateSessionToken(userId);
+
+  console.log(`✅ [Wallet] User created successfully: ${userId}`);
+
+  return res.status(201).json({
+    user: {
       userId: user.userId,
-      operation: 'signup',
-      attestationQuote: wallet.attestationQuote,
-      eventLog: wallet.eventLog,
-      attestationChecksum: wallet.attestationChecksum,
-      phalaVerificationUrl: wallet.phalaVerificationUrl,
-      t16zVerificationUrl: wallet.t16zVerificationUrl,
-      applicationData: {
-        namespace: process.env.APP_NAMESPACE || 'the-accountant-mobile',
-        timestamp: new Date().toISOString(),
-      },
+      email: user.email,
       address: user.address,
       publicKey: user.pubKeyHex,
-    });
-
-    // Generate session token
-    const sessionToken = generateSessionToken(userId);
-
-    console.log(`✅ [Wallet] User created successfully: ${userId}`);
-
-    return res.status(201).json({
-      user: {
-        userId: user.userId,
-        email: user.email,
-        address: user.address,
-        publicKey: user.pubKeyHex,
-        createdAt: user.createdAt,
-      },
-      sessionToken,
-      attestation: wallet.attestationQuote ? {
-        quote: wallet.attestationQuote,
-        eventLog: wallet.eventLog,
-        checksum: wallet.attestationChecksum,
-        verificationUrls: {
-          phala: wallet.phalaVerificationUrl,
-          t16z: wallet.t16zVerificationUrl
-        }
-      } : undefined
-    });
-  } catch (error) {
-    console.error('Signup error:', error);
-
-    if (error instanceof z.ZodError) {
-      return res.status(400).json({
-        error: 'Validation error',
-        details: error.errors
-      });
-    }
-
-    return res.status(500).json({ error: 'Internal server error' });
-  }
-});
+      createdAt: user.createdAt,
+    },
+    sessionToken,
+    attestation: wallet.attestationQuote ? {
+      quote: wallet.attestationQuote,
+      eventLog: wallet.eventLog,
+      checksum: wallet.attestationChecksum,
+      verificationUrls: {
+        phala: wallet.phalaVerificationUrl,
+        t16z: wallet.t16zVerificationUrl
+      }
+    } : undefined
+  });
+}));
 
 /**
  * POST /wallet/sign - Sign message (requires authentication)
+ * Rate limit: 30 requests per 15 minutes
  */
-router.post('/sign', authenticateSession, async (req: AuthRequest, res) => {
-  try {
-    const { message } = signSchema.parse(req.body);
-    const userId = req.user!.userId;
+router.post('/sign', signingRateLimit, authenticateSession, asyncHandler(async (req: AuthRequest, res) => {
+  const { message } = signSchema.parse(req.body);
+  const userId = req.user!.userId;
 
-    // Get user from database
-    const user = await prisma.user.findUnique({
-      where: { userId },
-      select: { userId: true, address: true, pubKeyHex: true }
-    });
+  // Get user from database
+  const user = await prisma.user.findUnique({
+    where: { userId },
+    select: { userId: true, address: true, pubKeyHex: true }
+  });
 
-    if (!user) {
-      return res.status(404).json({ error: 'User not found' });
-    }
-
-    // Create wallet with attestation for signing
-    console.log(`\n🖊️  [Wallet] Signing message for user: ${userId}`);
-    const wallet = await createWalletWithAttestation(userId, 'sign', { message });
-
-    // Verify address consistency
-    if (wallet.address !== user.address) {
-      console.error(`❌ Address mismatch: DB=${user.address}, Derived=${wallet.address}`);
-      return res.status(500).json({ error: 'Key derivation inconsistency' });
-    }
-
-    // Sign message
-    const signature = await wallet.signMessage(message);
-
-    console.log(`✅ [Wallet] Message signed successfully`);
-
-    // Create audit log
-    await createAuditLog({
-      userId: user.userId,
-      operation: 'sign',
-      attestationQuote: wallet.attestationQuote,
-      eventLog: wallet.eventLog,
-      attestationChecksum: wallet.attestationChecksum,
-      phalaVerificationUrl: wallet.phalaVerificationUrl,
-      t16zVerificationUrl: wallet.t16zVerificationUrl,
-      applicationData: {
-        namespace: process.env.APP_NAMESPACE || 'the-accountant-mobile',
-        timestamp: new Date().toISOString(),
-        messageLength: message.length,
-      },
-      address: user.address,
-      publicKey: user.pubKeyHex,
-      message,
-      signature,
-    });
-
-    return res.status(200).json({
-      signature,
-      address: user.address,
-      publicKey: user.pubKeyHex,
-      message,
-      timestamp: new Date().toISOString(),
-      attestation: wallet.attestationQuote ? {
-        quote: wallet.attestationQuote,
-        eventLog: wallet.eventLog,
-        checksum: wallet.attestationChecksum,
-        verificationUrls: {
-          phala: wallet.phalaVerificationUrl,
-          t16z: wallet.t16zVerificationUrl
-        }
-      } : undefined
-    });
-  } catch (error) {
-    console.error('Sign error:', error);
-
-    if (error instanceof z.ZodError) {
-      return res.status(400).json({
-        error: 'Validation error',
-        details: error.errors
-      });
-    }
-
-    if (error instanceof Error && error.message.includes('TEE not available')) {
-      return res.status(503).json({
-        error: 'Signing service unavailable'
-      });
-    }
-
-    return res.status(500).json({ error: 'Internal server error' });
+  if (!user) {
+    throw ApiError.notFound('User');
   }
-});
+
+  // Create wallet with attestation for signing
+  console.log(`\n🖊️  [Wallet] Signing message for user: ${userId}`);
+  const wallet = await createWalletWithAttestation(userId, 'sign', { message });
+
+  // Verify address consistency
+  if (wallet.address !== user.address) {
+    console.error(`❌ Address mismatch: DB=${user.address}, Derived=${wallet.address}`);
+    throw ApiError.internal('Key derivation inconsistency');
+  }
+
+  // Sign message
+  const signature = await wallet.signMessage(message);
+
+  console.log(`✅ [Wallet] Message signed successfully`);
+
+  // Create audit log
+  await createAuditLog({
+    userId: user.userId,
+    operation: 'sign',
+    attestationQuote: wallet.attestationQuote,
+    eventLog: wallet.eventLog,
+    attestationChecksum: wallet.attestationChecksum,
+    phalaVerificationUrl: wallet.phalaVerificationUrl,
+    t16zVerificationUrl: wallet.t16zVerificationUrl,
+    applicationData: {
+      namespace: process.env.APP_NAMESPACE || 'the-accountant-mobile',
+      timestamp: new Date().toISOString(),
+      messageLength: message.length,
+    },
+    address: user.address,
+    publicKey: user.pubKeyHex,
+    message,
+    signature,
+  });
+
+  return res.status(200).json({
+    signature,
+    address: user.address,
+    publicKey: user.pubKeyHex,
+    message,
+    timestamp: new Date().toISOString(),
+    attestation: wallet.attestationQuote ? {
+      quote: wallet.attestationQuote,
+      eventLog: wallet.eventLog,
+      checksum: wallet.attestationChecksum,
+      verificationUrls: {
+        phala: wallet.phalaVerificationUrl,
+        t16z: wallet.t16zVerificationUrl
+      }
+    } : undefined
+  });
+}));
 
 /**
  * POST /wallet/verify - Verify signature
+ * Rate limit: 50 requests per 15 minutes
  */
-router.post('/verify', async (req, res) => {
+router.post('/verify', verificationRateLimit, async (req, res) => {
   try {
     const { message, signature, userId } = verifySchema.parse(req.body);
 

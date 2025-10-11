@@ -1,0 +1,58 @@
+@startuml C4_Component
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+LAYOUT_TOP_DOWN()
+LAYOUT_WITH_LEGEND()
+
+title Component Diagram - API Server Components
+
+Container(web_app, "Web Application", "Next.js", "User interface")
+
+Container_Boundary(api, "API Server") {
+    Component(signup_api, "Signup API", "Next.js Route", "POST /api/signup - Creates new user wallets")
+    Component(sign_api, "Sign API", "Next.js Route", "POST /api/users/:userId/sign - Signs messages")
+    Component(verify_api, "Verify API", "Next.js Route", "POST /api/verify - Verifies signatures")
+    Component(keys_api, "Keys API", "Next.js Route", "GET /api/users/me/keys - Retrieves public keys")
+    Component(audit_api, "Audit API", "Next.js Route", "GET /api/audit - Retrieves audit logs")
+    Component(attestation_api, "Attestation API", "Next.js Route", "POST /api/attestation/verify - Verifies quotes")
+    Component(admin_api, "Admin API", "Next.js Route", "GET /api/admin/users - User management")
+
+    Component(dstack_client, "dstack Client", "Singleton", "Manages TEE connection and key derivation")
+    Component(wallet_factory, "Wallet Factory", "TypeScript", "Creates DstackWallet instances with attestation")
+    Component(audit_logger, "Audit Logger", "TypeScript", "Non-blocking audit log creation")
+    Component(phala_uploader, "Phala Uploader", "TypeScript", "Uploads quotes with retry logic")
+    Component(db_client, "Prisma Client", "Singleton", "Database operations")
+}
+
+ContainerDb(postgres, "PostgreSQL", "Database")
+System_Ext(tee, "Intel TDX TEE")
+System_Ext(phala_cloud, "Phala Cloud")
+
+Rel(web_app, signup_api, "Creates wallet", "POST")
+Rel(web_app, sign_api, "Signs message", "POST")
+Rel(web_app, verify_api, "Verifies signature", "POST")
+Rel(web_app, keys_api, "Gets keys", "GET")
+Rel(web_app, audit_api, "Views logs", "GET")
+
+Rel(signup_api, wallet_factory, "createWalletWithAttestation()", "")
+Rel(sign_api, wallet_factory, "createWalletWithAttestation()", "")
+Rel(verify_api, wallet_factory, "createWalletWithAttestation()", "")
+Rel(attestation_api, phala_uploader, "verifyAttestation()", "")
+
+Rel(wallet_factory, dstack_client, "getWalletKeyWithAttestation()", "")
+Rel(dstack_client, tee, "getKey(), getQuote()", "Unix Socket")
+
+Rel(signup_api, audit_logger, "createAuditLog()", "Async")
+Rel(sign_api, audit_logger, "createAuditLog()", "Async")
+Rel(verify_api, audit_logger, "createAuditLog()", "Async")
+
+Rel(audit_logger, db_client, "auditLog.create()", "")
+Rel(signup_api, db_client, "user.create()", "")
+Rel(admin_api, db_client, "user.findMany()", "")
+Rel(audit_api, db_client, "auditLog.findMany()", "")
+
+Rel(db_client, postgres, "SQL", "PostgreSQL Protocol")
+
+Rel(phala_uploader, phala_cloud, "POST /attestations/verify", "HTTPS")
+
+@enduml

@@ -29,3 +29,5 @@ export type {
 // Utils
 export { storage } from './utils/storage';
 export { DstackApiClient } from './utils/api';
+export { withRetry, RetryPresets, createRetryWrapper } from './utils/retry';
+export type { RetryConfig } from './utils/retry';

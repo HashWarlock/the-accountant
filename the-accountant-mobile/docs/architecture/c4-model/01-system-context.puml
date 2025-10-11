@@ -1,0 +1,53 @@
+@startuml C4_Mobile_Context
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+LAYOUT_WITH_LEGEND()
+
+title System Context Diagram - The Accountant Mobile
+
+Person(mobile_user, "Mobile User", "iOS, Android, or Web user needing secure wallet services")
+Person(developer, "App Developer", "Integrates dstack SDK into their React Native apps")
+
+System(mobile_app, "The Accountant Mobile", "Cross-platform mobile app (iOS/Android/Web) providing TEE-backed wallet services via React Native")
+
+System_Boundary(backend_boundary, "Backend Services") {
+    System(api_server, "Backend API", "Express server with JWT auth and rate limiting")
+    System(tee, "Intel TDX TEE", "Trusted execution environment for key derivation")
+}
+
+System_Ext(phala_cloud, "Phala Cloud", "Attestation verification and storage")
+System_Ext(t16z, "t16z Explorer", "Public blockchain attestation verification")
+System_Ext(database, "PostgreSQL", "User data and audit logs")
+
+Rel(mobile_user, mobile_app, "Creates wallets, signs messages", "HTTPS/REST")
+Rel(developer, mobile_app, "Integrates @dstack/react-native SDK", "npm package")
+
+Rel(mobile_app, api_server, "API calls with JWT tokens", "HTTPS/JSON")
+Rel(api_server, tee, "Key derivation, attestation", "Unix socket")
+Rel(api_server, database, "Store users, audit logs", "PostgreSQL protocol")
+Rel(api_server, phala_cloud, "Upload attestations", "HTTPS")
+
+Rel(mobile_user, t16z, "Verify attestations", "HTTPS")
+Rel(phala_cloud, t16z, "Publishes attestations", "Blockchain")
+
+note right of mobile_app
+  **Platforms**:
+  - iOS (Simulator + Device)
+  - Android (Emulator + Device)
+  - Web (PWA + Browser)
+
+  **Tech Stack**:
+  - Expo SDK 51
+  - React Native 0.74
+  - Expo Router v3
+end note
+
+note right of api_server
+  **Security**:
+  - JWT tokens (15min expiry)
+  - Rate limiting (100/15min)
+  - Helmet security headers
+  - CORS protection
+end note
+
+@enduml

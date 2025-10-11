@@ -1,0 +1,44 @@
+@startuml C4_Container
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+LAYOUT_WITH_LEGEND()
+
+title Container Diagram for The Accountant
+
+Person(user, "End User", "Users and developers")
+Person(auditor, "Security Auditor", "Reviews attestations")
+
+System_Boundary(accountant, "The Accountant") {
+    Container(web_app, "Web Application", "Next.js 15", "Provides UI for wallet operations and audit log viewing")
+    Container(api, "API Server", "Next.js App Router", "REST API for wallet operations, signing, and verification")
+    Container(dstack_client, "dstack Client", "TypeScript/SDK", "Singleton client managing TEE socket connection")
+    Container(wallet_lib, "Wallet Library", "viem", "Creates deterministic wallets from TEE-derived keys")
+    Container(audit_lib, "Audit Library", "TypeScript", "Non-blocking audit logging for all operations")
+    Container(phala_lib, "Phala Cloud Integration", "TypeScript", "Handles attestation uploads and verification")
+}
+
+ContainerDb(postgres, "Database", "PostgreSQL", "Stores user data, public keys, addresses, and audit logs")
+
+System_Ext(tee, "Intel TDX TEE", "Hardware-backed key derivation and attestation")
+System_Ext(phala_cloud, "Phala Cloud", "Attestation verification service")
+System_Ext(t16z, "t16z Explorer", "Public attestation blockchain")
+
+Rel(user, web_app, "Uses", "HTTPS")
+Rel(user, api, "API calls", "HTTPS/REST")
+Rel(auditor, api, "Reviews audit logs", "HTTPS/REST")
+
+Rel(web_app, api, "Makes requests to", "HTTPS")
+Rel(api, dstack_client, "Requests keys and quotes", "Function calls")
+Rel(api, wallet_lib, "Creates wallets and signs", "Function calls")
+Rel(api, audit_lib, "Logs operations", "Async function calls")
+Rel(api, phala_lib, "Uploads attestations", "Async function calls")
+Rel(api, postgres, "Reads/Writes", "Prisma ORM")
+
+Rel(dstack_client, tee, "getKey(), getQuote()", "Unix Socket /var/run/dstack.sock")
+Rel(phala_lib, phala_cloud, "Uploads quotes", "HTTPS POST")
+Rel(phala_lib, t16z, "Public verification", "HTTPS")
+
+Rel(auditor, phala_cloud, "Verifies", "HTTPS")
+Rel(auditor, t16z, "Views", "HTTPS")
+
+@enduml

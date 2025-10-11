@@ -1,0 +1,31 @@
+@startuml C4_Context
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+LAYOUT_WITH_LEGEND()
+
+title System Context Diagram for The Accountant
+
+Person(user, "End User", "Users needing secure wallet services and cryptographic operations")
+Person(developer, "Developer", "Integrates The Accountant into applications")
+Person(auditor, "Security Auditor", "Reviews attestations and audit logs")
+
+System(accountant, "The Accountant", "TEE-backed key management system providing deterministic wallet generation, message signing, and remote attestation")
+
+System_Ext(tee, "Intel TDX TEE", "Trusted Execution Environment providing hardware-backed security and attestation")
+System_Ext(phala_cloud, "Phala Cloud API", "Attestation quote verification and storage service")
+System_Ext(t16z, "t16z Explorer", "Public blockchain explorer for attestation verification")
+System_Ext(postgres, "PostgreSQL", "Persistent storage for user data and audit logs")
+
+Rel(user, accountant, "Creates wallets, signs messages, verifies signatures", "HTTPS/REST")
+Rel(developer, accountant, "Integrates via REST API", "HTTPS")
+Rel(auditor, accountant, "Reviews audit logs and attestations", "HTTPS")
+
+Rel(accountant, tee, "Derives keys, generates attestation quotes", "Unix Socket")
+Rel(accountant, phala_cloud, "Uploads attestation quotes", "HTTPS/REST")
+Rel(accountant, t16z, "Public verification links", "HTTPS")
+Rel(accountant, postgres, "Stores user data and audit logs", "PostgreSQL Protocol")
+
+Rel(auditor, phala_cloud, "Verifies attestations", "HTTPS")
+Rel(auditor, t16z, "Views public attestations", "HTTPS")
+
+@enduml

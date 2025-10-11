@@ -1,0 +1,58 @@
+@startuml C4_Mobile_Container
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+LAYOUT_WITH_LEGEND()
+
+title Container Diagram - The Accountant Mobile (Monorepo)
+
+Person(user, "Mobile User")
+
+System_Boundary(monorepo, "The Accountant Mobile Monorepo") {
+    Container(mobile_app, "Mobile App", "Expo React Native", "iOS, Android, and Web application with Expo Router")
+    Container(sdk, "React Native SDK", "@dstack/react-native", "Reusable SDK package with hooks and providers")
+    Container(backend, "Backend API", "Express + TypeScript", "REST API with JWT auth and TEE integration")
+    ContainerDb(database, "Database", "PostgreSQL/SQLite", "User records and audit logs with Prisma ORM")
+}
+
+System_Ext(tee, "Intel TDX TEE", "Hardware-backed key derivation")
+System_Ext(phala, "Phala Cloud", "Attestation verification")
+System_Ext(device_storage, "Device Storage", "Expo SecureStore (encrypted)")
+
+Rel(user, mobile_app, "Interacts with", "Touch/Click")
+Rel(mobile_app, sdk, "Uses hooks", "useDstackWallet, useDstackSign")
+Rel(sdk, backend, "API calls", "HTTPS + JWT")
+Rel(sdk, device_storage, "Store JWT tokens", "Encrypted")
+
+Rel(backend, tee, "getKey, getQuote", "Unix socket")
+Rel(backend, database, "Prisma ORM", "SQL")
+Rel(backend, phala, "Upload quotes", "HTTPS")
+
+note right of mobile_app
+  **Screens**:
+  - Home (/)
+  - Signup (/signup)
+  - Sign (/sign)
+  - Verify (/verify)
+  - Audit (/audit)
+
+  **UI**: React Native Paper
+end note
+
+note right of sdk
+  **Hooks**:
+  - useDstackWallet
+  - useDstackSign
+  - useAuditLog
+
+  **State**: TanStack Query
+end note
+
+note right of backend
+  **Routes**:
+  - /api/auth/* (session, refresh)
+  - /api/wallet/* (signup, sign, verify)
+  - /api/audit/* (logs, export)
+  - /api/admin/* (users, stats)
+end note
+
+@enduml

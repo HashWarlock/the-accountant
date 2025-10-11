@@ -1,0 +1,48 @@
+@startuml C4_Mobile_Components
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+LAYOUT_TOP_DOWN()
+LAYOUT_WITH_LEGEND()
+
+title Component Diagram - Mobile App & SDK
+
+Container_Boundary(mobile_app, "Mobile App (Expo)") {
+    Component(app_layout, "App Layout", "_layout.tsx", "Root layout with providers")
+    Component(home_screen, "Home Screen", "index.tsx", "Dashboard and navigation")
+    Component(signup_screen, "Signup Screen", "signup.tsx", "User registration")
+    Component(sign_screen, "Sign Screen", "sign.tsx", "Message signing")
+    Component(verify_screen, "Verify Screen", "verify.tsx", "Signature verification")
+    Component(audit_screen, "Audit Screen", "audit.tsx", "Activity history")
+}
+
+Container_Boundary(sdk, "React Native SDK") {
+    Component(dstack_provider, "DstackProvider", "React Context", "Configuration and API client")
+    Component(wallet_hook, "useDstackWallet", "React Hook", "Signup, connect, disconnect")
+    Component(sign_hook, "useDstackSign", "React Hook", "Sign and verify messages")
+    Component(audit_hook, "useAuditLog", "React Hook", "Fetch audit logs")
+    Component(api_client, "API Client", "Fetch wrapper", "HTTP requests with JWT")
+    Component(secure_store, "Secure Storage", "Expo SecureStore", "Encrypted token storage")
+    Component(query_client, "Query Client", "TanStack Query", "Cache and state management")
+}
+
+Container(backend, "Backend API", "Express")
+
+Rel(app_layout, dstack_provider, "Wraps app", "")
+Rel(home_screen, wallet_hook, "Get address", "")
+Rel(signup_screen, wallet_hook, "signup()", "")
+Rel(sign_screen, sign_hook, "sign()", "")
+Rel(verify_screen, sign_hook, "verify()", "")
+Rel(audit_screen, audit_hook, "getLogs()", "")
+
+Rel(wallet_hook, api_client, "POST /api/wallet/*", "")
+Rel(sign_hook, api_client, "POST /api/wallet/sign", "")
+Rel(audit_hook, api_client, "GET /api/audit/*", "")
+
+Rel(api_client, secure_store, "Get/Set JWT", "")
+Rel(wallet_hook, query_client, "useMutation", "")
+Rel(sign_hook, query_client, "useMutation", "")
+Rel(audit_hook, query_client, "useQuery", "")
+
+Rel(api_client, backend, "HTTPS/JSON", "")
+
+@enduml

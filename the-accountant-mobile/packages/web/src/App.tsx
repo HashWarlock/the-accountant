@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
+import { AuthPage } from './components/auth-page'
 import { WalletManager } from './components/wallet-manager'
 import { ProfileCard } from './components/profile-card'
 import { type NetworkConfig, NETWORKS } from './components/network-switcher'
@@ -532,11 +533,7 @@ function App() {
               onDisconnect={handleDisconnect}
             />
           ) : (
-            <WalletManager
-              walletAddress={walletAddress}
-              onDisconnect={handleDisconnect}
-              onPasskeySuccess={handlePasskeySuccess}
-            />
+            <AuthPage />
           )}
 
           {/* Main Actions */}

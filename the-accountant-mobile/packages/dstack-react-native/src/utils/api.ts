@@ -10,15 +10,19 @@ import {
   SessionInfo,
   DstackError,
 } from './types';
+import { withRetry, RetryConfig, RetryPresets } from './retry';
 
 /**
  * API Client for Dstack Backend
  */
 export class DstackApiClient {
   private config: DstackConfig;
+  private defaultRetryConfig: RetryConfig;
 
   constructor(config: DstackConfig) {
     this.config = config;
+    // Use standard retry preset by default, can be overridden per-request
+    this.defaultRetryConfig = RetryPresets.standard;
   }
 
   private log(...args: any[]) {
@@ -27,9 +31,9 @@ export class DstackApiClient {
     }
   }
 
-  private async getAuthHeaders(): Promise<HeadersInit> {
+  private async getAuthHeaders(): Promise<Record<string, string>> {
     const token = await storage.getSession();
-    const headers: HeadersInit = {
+    const headers: Record<string, string> = {
       'Content-Type': 'application/json',
     };
 
@@ -43,10 +47,21 @@ export class DstackApiClient {
   private async handleResponse<T>(response: Response): Promise<T> {
     if (!response.ok) {
       const error = await response.json().catch(() => ({ error: 'Unknown error' }));
+
+      // Determine error code based on status
+      let code: string;
+      if (response.status === 401) code = 'AUTH_ERROR';
+      else if (response.status === 403) code = 'FORBIDDEN';
+      else if (response.status === 404) code = 'NOT_FOUND';
+      else if (response.status === 409) code = 'CONFLICT';
+      else if (response.status === 429) code = 'RATE_LIMIT';
+      else if (response.status >= 500) code = 'SERVER_ERROR';
+      else code = 'NETWORK_ERROR';
+
       throw {
-        code: 'NETWORK_ERROR',
-        message: error.error || `HTTP ${response.status}`,
-        details: error,
+        code,
+        message: error.error || error.message || `HTTP ${response.status}`,
+        details: { ...error, statusCode: response.status },
       } as DstackError;
     }
 
@@ -59,19 +74,21 @@ export class DstackApiClient {
   async signup(email: string, userId: string): Promise<SessionInfo> {
     this.log('Creating wallet for user:', userId);
 
-    const response = await fetch(`${this.config.apiEndpoint}/api/wallet/signup`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, userId }),
-    });
+    return withRetry(async () => {
+      const response = await fetch(`${this.config.apiEndpoint}/api/wallet/signup`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, userId }),
+      });
 
-    const data = await this.handleResponse<SessionInfo>(response);
+      const data = await this.handleResponse<SessionInfo>(response);
 
-    // Save session and user info
-    await storage.saveSession(data.sessionToken);
-    await storage.saveUser(data.user);
+      // Save session and user info
+      await storage.saveSession(data.sessionToken);
+      await storage.saveUser(data.user);
 
-    return data;
+      return data;
+    }, { ...this.defaultRetryConfig, maxAttempts: 2 }); // Reduced retries for signup
   }
 
   /**
@@ -126,14 +143,16 @@ export class DstackApiClient {
   async signMessage(message: string): Promise<SignatureResult> {
     this.log('Signing message');
 
-    const headers = await this.getAuthHeaders();
-    const response = await fetch(`${this.config.apiEndpoint}/api/wallet/sign`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ message }),
-    });
+    return withRetry(async () => {
+      const headers = await this.getAuthHeaders();
+      const response = await fetch(`${this.config.apiEndpoint}/api/wallet/sign`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ message }),
+      });
 
-    return this.handleResponse<SignatureResult>(response);
+      return this.handleResponse<SignatureResult>(response);
+    }, this.defaultRetryConfig);
   }
 
   /**
@@ -172,18 +191,20 @@ export class DstackApiClient {
   async getAuditLogs(filters: AuditFilters = {}): Promise<AuditLogsResponse> {
     this.log('Getting audit logs with filters:', filters);
 
-    const params = new URLSearchParams();
-    if (filters.operation) params.append('operation', filters.operation);
-    if (filters.limit) params.append('limit', filters.limit.toString());
-    if (filters.offset) params.append('offset', filters.offset.toString());
+    return withRetry(async () => {
+      const params = new URLSearchParams();
+      if (filters.operation) params.append('operation', filters.operation);
+      if (filters.limit) params.append('limit', filters.limit.toString());
+      if (filters.offset) params.append('offset', filters.offset.toString());
 
-    const headers = await this.getAuthHeaders();
-    const response = await fetch(
-      `${this.config.apiEndpoint}/api/audit/logs?${params.toString()}`,
-      { headers }
-    );
+      const headers = await this.getAuthHeaders();
+      const response = await fetch(
+        `${this.config.apiEndpoint}/api/audit/logs?${params.toString()}`,
+        { headers }
+      );
 
-    return this.handleResponse<AuditLogsResponse>(response);
+      return this.handleResponse<AuditLogsResponse>(response);
+    }, RetryPresets.quick); // Use quick retry for read operations
   }
 
   /**
