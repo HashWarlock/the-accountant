@@ -207,6 +207,28 @@ export function AuditLog({ sessionToken }: AuditLogProps) {
                         <Clock className="h-3 w-3" />
                         {formatDate(log.createdAt)}
                       </div>
+
+                      {/* Show attestation links in collapsed view */}
+                      {log.attestationQuote && log.t16zVerificationUrl && (
+                        <div className="flex items-center gap-2 mt-2">
+                          <a
+                            href={log.t16zVerificationUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-1.5 px-2 py-1 bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 rounded text-xs transition-colors"
+                          >
+                            <Shield className="h-3 w-3" />
+                            View RA Quote
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                          {log.attestationChecksum && (
+                            <code className="text-xs text-muted-foreground">
+                              {shortenHash(log.attestationChecksum, 6)}
+                            </code>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
                   <Button

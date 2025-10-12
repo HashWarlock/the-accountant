@@ -341,40 +341,6 @@ function App() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      {/* Header */}
-      <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 py-3 md:py-4 flex items-center justify-between">
-          <div className="flex items-center gap-2 md:gap-3">
-            <div className="h-8 w-8 md:h-10 md:w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-              <span className="text-xl md:text-2xl">📊</span>
-            </div>
-            <div>
-              <h1 className="text-lg md:text-xl font-bold">
-                The Accountant
-              </h1>
-            </div>
-          </div>
-          <div className="flex items-center gap-3 md:gap-4">
-            <a
-              href="https://dstack.phala.network"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs md:text-sm text-muted-foreground hover:text-foreground"
-            >
-              dstack
-            </a>
-            <a
-              href="https://github.com/Phala-Network"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs md:text-sm text-muted-foreground hover:text-foreground"
-            >
-              GitHub
-            </a>
-          </div>
-        </div>
-      </header>
-
       {/* Main Content */}
       <div className="max-w-5xl mx-auto px-4 py-4 md:py-8 pb-24">
         <div className="space-y-4 md:space-y-6">

@@ -134,26 +134,26 @@ export function AuthPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex items-center justify-center p-3 sm:p-4">
       <div className="w-full max-w-md">
         {/* Header */}
-        <div className="text-center mb-8">
-          <div className="inline-block bg-gradient-to-br from-[#cdfa50] to-[#a8d840] p-3 rounded-2xl mb-4">
-            <svg className="w-8 h-8 text-stone-950" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="text-center mb-4 sm:mb-6">
+          <div className="inline-block bg-gradient-to-br from-[#cdfa50] to-[#a8d840] p-4 sm:p-5 rounded-2xl mb-3 sm:mb-4">
+            <svg className="w-10 h-10 sm:w-12 sm:h-12 text-stone-950" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
           </div>
-          <h1 className="text-3xl font-bold text-white mb-2">The Accountant</h1>
-          <p className="text-stone-400 text-sm">TEE-backed deterministic wallet</p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">The Accountant</h1>
+          <p className="text-stone-400 text-sm sm:text-base">TEE-backed deterministic wallet</p>
         </div>
 
         {/* Auth Card */}
-        <div className="bg-card rounded-3xl shadow-2xl overflow-hidden border border-border">
+        <div className="bg-card rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden border border-border">
           {/* Mode Toggle */}
           <div className="flex border-b border-stone-800">
             <button
               onClick={() => setMode('login')}
-              className={`flex-1 py-4 text-center font-semibold transition-all ${
+              className={`flex-1 py-4 sm:py-5 text-center text-base sm:text-lg font-semibold transition-all ${
                 mode === 'login'
                   ? 'bg-stone-900 text-[#cdfa50] border-b-2 border-[#cdfa50]'
                   : 'bg-stone-950 text-stone-400 hover:text-stone-200'
@@ -163,7 +163,7 @@ export function AuthPage() {
             </button>
             <button
               onClick={() => setMode('signup')}
-              className={`flex-1 py-4 text-center font-semibold transition-all ${
+              className={`flex-1 py-4 sm:py-5 text-center text-base sm:text-lg font-semibold transition-all ${
                 mode === 'signup'
                   ? 'bg-stone-900 text-[#cdfa50] border-b-2 border-[#cdfa50]'
                   : 'bg-stone-950 text-stone-400 hover:text-stone-200'
@@ -174,46 +174,46 @@ export function AuthPage() {
           </div>
 
           {/* Method Toggle */}
-          <div className="p-6">
-            <div className="flex gap-2 mb-6">
+          <div className="p-4 sm:p-6">
+            <div className="flex gap-2 sm:gap-3 mb-4 sm:mb-6">
               <button
                 onClick={() => setMethod('password')}
-                className={`flex-1 py-3 px-4 rounded-xl font-medium transition-all ${
+                className={`flex-1 py-4 sm:py-3 px-3 sm:px-4 rounded-xl text-base sm:text-base font-medium transition-all ${
                   method === 'password'
                     ? 'bg-[#cdfa50] text-stone-950 shadow-lg'
                     : 'bg-stone-800 text-stone-300 hover:bg-stone-700'
                 }`}
               >
                 <span className="flex items-center justify-center gap-2">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
                   </svg>
-                  Password
+                  <span className="text-sm sm:text-base">Password</span>
                 </span>
               </button>
               <button
                 onClick={() => setMethod('passkey')}
-                className={`flex-1 py-3 px-4 rounded-xl font-medium transition-all ${
+                className={`flex-1 py-4 sm:py-3 px-3 sm:px-4 rounded-xl text-base sm:text-base font-medium transition-all ${
                   method === 'passkey'
                     ? 'bg-[#cdfa50] text-stone-950 shadow-lg'
                     : 'bg-stone-800 text-stone-300 hover:bg-stone-700'
                 }`}
               >
                 <span className="flex items-center justify-center gap-2">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
                   </svg>
-                  Passkey
+                  <span className="text-sm sm:text-base">Passkey</span>
                 </span>
               </button>
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
               {/* Email field - required for passkey, optional for password */}
               {(method === 'passkey' || mode === 'signup') && (
                 <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-stone-300 mb-2">
+                  <label htmlFor="email" className="block text-sm sm:text-base font-medium text-stone-300 mb-2">
                     Email {method === 'passkey' && <span className="text-red-400">*</span>}
                   </label>
                   <input
@@ -223,11 +223,11 @@ export function AuthPage() {
                     required={method === 'passkey' || mode === 'signup'}
                     value={formData.email}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 bg-stone-800 border border-stone-700 rounded-xl text-white placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-[#cdfa50] focus:border-transparent transition-all"
+                    className="w-full px-4 py-4 sm:py-3 text-base bg-stone-800 border border-stone-700 rounded-xl text-white placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-[#cdfa50] focus:border-transparent transition-all"
                     placeholder="your@email.com"
                   />
                   {method === 'passkey' && (
-                    <p className="mt-2 text-xs text-stone-500">
+                    <p className="mt-2 text-xs sm:text-sm text-stone-500">
                       Used to identify your passkey
                     </p>
                   )}
@@ -237,7 +237,7 @@ export function AuthPage() {
               {/* User ID - only for signup with passkey */}
               {(method === 'password' || (method === 'passkey' && mode === 'signup')) && (
                 <div>
-                  <label htmlFor="userId" className="block text-sm font-medium text-stone-300 mb-2">
+                  <label htmlFor="userId" className="block text-sm sm:text-base font-medium text-stone-300 mb-2">
                     User ID
                   </label>
                   <input
@@ -247,11 +247,11 @@ export function AuthPage() {
                     required
                     value={formData.userId}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 bg-stone-800 border border-stone-700 rounded-xl text-white placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-[#cdfa50] focus:border-transparent transition-all"
+                    className="w-full px-4 py-4 sm:py-3 text-base bg-stone-800 border border-stone-700 rounded-xl text-white placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-[#cdfa50] focus:border-transparent transition-all"
                     placeholder="your-username"
                   />
                   {mode === 'signup' && (
-                    <p className="mt-2 text-xs text-stone-500">
+                    <p className="mt-2 text-xs sm:text-sm text-stone-500">
                       Same user ID always generates the same wallet address
                     </p>
                   )}
@@ -261,7 +261,7 @@ export function AuthPage() {
               {/* Password field - only for password method */}
               {method === 'password' && (
                 <div>
-                  <label htmlFor="password" className="block text-sm font-medium text-stone-300 mb-2">
+                  <label htmlFor="password" className="block text-sm sm:text-base font-medium text-stone-300 mb-2">
                     Password
                   </label>
                   <input
@@ -272,11 +272,11 @@ export function AuthPage() {
                     minLength={8}
                     value={formData.password}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-3 bg-stone-800 border border-stone-700 rounded-xl text-white placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-[#cdfa50] focus:border-transparent transition-all"
+                    className="w-full px-4 py-4 sm:py-3 text-base bg-stone-800 border border-stone-700 rounded-xl text-white placeholder-stone-500 focus:outline-none focus:ring-2 focus:ring-[#cdfa50] focus:border-transparent transition-all"
                     placeholder="••••••••"
                   />
                   {mode === 'signup' && (
-                    <p className="mt-2 text-xs text-stone-500">
+                    <p className="mt-2 text-xs sm:text-sm text-stone-500">
                       Minimum 8 characters
                     </p>
                   )}
@@ -308,11 +308,11 @@ export function AuthPage() {
               <button
                 type="submit"
                 disabled={isLoading || isRegistering || isAuthenticating || (method === 'passkey' && !isPasskeySupported)}
-                className="w-full bg-gradient-to-r from-[#cdfa50] to-[#a8d840] hover:from-[#b8e540] hover:to-[#98c830] text-stone-950 font-bold py-4 px-6 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl"
+                className="w-full bg-gradient-to-r from-[#cdfa50] to-[#a8d840] hover:from-[#b8e540] hover:to-[#98c830] text-stone-950 font-bold py-5 sm:py-4 px-6 text-base sm:text-lg rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl"
               >
                 {(isLoading || isRegistering || isAuthenticating) ? (
                   <span className="flex items-center justify-center gap-2">
-                    <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
+                    <svg className="animate-spin h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24">
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
                     </svg>
@@ -329,8 +329,8 @@ export function AuthPage() {
         </div>
 
         {/* Footer */}
-        <div className="mt-6 text-center">
-          <p className="text-stone-500 text-sm">
+        <div className="mt-4 sm:mt-6 text-center">
+          <p className="text-stone-500 text-sm sm:text-base">
             Powered by{' '}
             <a href="https://phala.network" target="_blank" rel="noopener noreferrer" className="text-[#cdfa50] hover:text-[#b8e540] transition-colors">
               Phala Cloud TEE
