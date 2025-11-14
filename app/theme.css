@@ -1,7 +1,8 @@
 /* Phala Network Brand Colors */
 :root {
   /* Phala Green Scale - Official Brand Palette */
-  --phala-lime: #CDFA50;   /* Primary brand color */
+  --phala-lime: #BAE730;   /* Primary brand color */
+  --phala-green-dark: #97B748;  /* Darker green */
   --phala-g00: #FCFDFA;    /* Lightest */
   --phala-g01: #F7FBF1;
   --phala-g02: #EBF9D0;
@@ -26,10 +27,10 @@
   --fg-subtle: #97B748;    /* g07 - Subtle text */
   
   /* Brand & Actions */
-  --brand: #CDFA50;        /* Phala Lime - Primary brand */
-  --brand-hover: #BAE730;  /* Darker lime for hover */
-  --brand-active: #A8D520; /* Even darker for active */
-  --focus: #CDFA50;        /* Focus ring */
+  --brand: #BAE730;        /* Phala Green - Primary brand */
+  --brand-hover: #97B748;  /* Darker green for hover */
+  --brand-active: #7FA030; /* Even darker for active */
+  --focus: #BAE730;        /* Focus ring */
   
   /* Status Colors */
   --success: #97B748;      /* g07 - Success states */
@@ -40,13 +41,13 @@
   /* Surfaces & Borders */
   --border: #DFF4B5;       /* g03 - Subtle borders */
   --border-strong: #C2DD88; /* g05 - Strong borders */
-  --border-focus: #CDFA50;  /* Lime border for focus */
+  --border-focus: #BAE730;  /* Green border for focus */
   --badge: #EBF9D0;        /* g02 - Badge background */
   
   /* Interactive Elements */
-  --button-primary: #CDFA50;
-  --button-primary-hover: #BAE730;
-  --button-primary-text: #1E2119;
+  --button-primary: #BAE730;
+  --button-primary-hover: #97B748;
+  --button-primary-text: #000000;
   --button-secondary: #EBF9D0;
   --button-secondary-hover: #DFF4B5;
   --button-secondary-text: #36411D;
@@ -55,60 +56,15 @@
   --shadow-sm: 0 1px 2px 0 rgb(30 33 25 / 0.05);
   --shadow-md: 0 4px 6px -1px rgb(30 33 25 / 0.1), 0 2px 4px -1px rgb(30 33 25 / 0.06);
   --shadow-lg: 0 10px 15px -3px rgb(30 33 25 / 0.1), 0 4px 6px -2px rgb(30 33 25 / 0.05);
-  --shadow-glow: 0 0 20px rgba(205, 250, 80, 0.3);
-  --shadow-glow-hover: 0 0 30px rgba(205, 250, 80, 0.5);
+  --shadow-glow: 0 0 20px rgba(186, 231, 48, 0.3);
+  --shadow-glow-hover: 0 0 30px rgba(186, 231, 48, 0.5);
   
   /* Gradients */
-  --gradient-brand: linear-gradient(135deg, #CDFA50 0%, #97B748 100%);
+  --gradient-brand: linear-gradient(135deg, #BAE730 0%, #97B748 100%);
   --gradient-subtle: linear-gradient(135deg, #F7FBF1 0%, #EBF9D0 100%);
 }
 
-/* Dark mode - Phala themed */
-@media (prefers-color-scheme: dark) {
-  :root {
-    /* Backgrounds - Inverted */
-    --bg: #1A1F15;           /* Dark background */
-    --bg-subtle: #1E2119;    /* Slightly lighter */
-    --bg-card: #252B1F;      /* Card backgrounds */
-    --bg-hover: #2F3625;     /* Hover state */
-    --bg-active: #36411D;    /* Active state */
-    
-    /* Text - Inverted */
-    --fg: #F7FBF1;           /* Light primary text */
-    --fg-muted: #C2DD88;     /* Muted text */
-    --fg-subtle: #97B748;    /* Subtle text */
-    
-    /* Brand stays vibrant */
-    --brand: #CDFA50;
-    --brand-hover: #D4FF5F;
-    --brand-active: #BAE730;
-    
-    /* Status Colors adjusted for dark */
-    --success: #97B748;
-    --warning: #D1EB9C;
-    --danger: #EF4444;
-    --info: #C2DD88;
-    
-    /* Borders for dark mode */
-    --border: #36411D;
-    --border-strong: #647D1C;
-    --border-focus: #CDFA50;
-    --badge: #2F3625;
-    
-    /* Buttons for dark mode */
-    --button-primary: #CDFA50;
-    --button-primary-hover: #D4FF5F;
-    --button-primary-text: #1E2119;
-    --button-secondary: #36411D;
-    --button-secondary-hover: #647D1C;
-    --button-secondary-text: #F7FBF1;
-    
-    /* Dark mode shadows */
-    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.2);
-    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3), 0 2px 4px -1px rgb(0 0 0 / 0.2);
-    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -2px rgb(0 0 0 / 0.3);
-  }
-}
+/* Force light mode - Figma design requires light theme */
 
 /* Utility classes for Phala theme */
 .phala-glow {

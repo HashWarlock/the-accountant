@@ -81,7 +81,7 @@ const AnimatedTabsTrigger = React.forwardRef<
       {isActive && (
         <motion.div
           layoutId="active-tab"
-          className="absolute inset-0 bg-phala-lime rounded-xl"
+          className="absolute inset-0 bg-primary rounded-xl"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}

@@ -41,11 +41,11 @@ export function DataCard({
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 {icon && (
-                  <div className="h-8 w-8 rounded-lg bg-phala-lime/10 flex items-center justify-center">
+                  <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center">
                     {icon}
                   </div>
                 )}
-                <CardTitle>{title}</CardTitle>
+                <CardTitle className="text-black">{title}</CardTitle>
               </div>
               {description && <CardDescription>{description}</CardDescription>}
             </div>
@@ -93,15 +93,15 @@ export function StatCard({
         <CardContent className="p-6">
           <div className="flex items-center justify-between space-x-4">
             <div className="flex-1 space-y-2">
-              <p className="text-sm font-medium text-phala-g02">{label}</p>
+              <p className="text-sm font-medium text-gray-600">{label}</p>
               <div className="flex items-baseline gap-2">
-                <h2 className="text-2xl font-bold text-phala-g00">{value}</h2>
+                <h2 className="text-2xl font-bold text-black">{value}</h2>
                 {trend && trendValue && (
                   <span className={cn(
                     "text-sm font-medium",
                     trend === "up" && "text-green-500",
                     trend === "down" && "text-red-500",
-                    trend === "neutral" && "text-phala-g03"
+                    trend === "neutral" && "text-gray-500"
                   )}>
                     {trend === "up" && "↑"}
                     {trend === "down" && "↓"}
@@ -111,8 +111,8 @@ export function StatCard({
               </div>
             </div>
             {icon && (
-              <div className="h-12 w-12 rounded-xl bg-phala-lime/10 flex items-center justify-center">
-                <div className="text-phala-lime">{icon}</div>
+              <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                <div className="text-primary">{icon}</div>
               </div>
             )}
           </div>
@@ -147,8 +147,8 @@ export function InfoCard({ data, className, delay = 0 }: InfoCardProps) {
                 transition={{ delay: delay + index * 0.1 }}
                 className="flex justify-between items-start"
               >
-                <span className="text-sm font-medium text-phala-g02">{item.label}</span>
-                <span className="text-sm font-mono text-phala-g01 text-right max-w-[60%] break-all">
+                <span className="text-sm font-medium text-gray-600">{item.label}</span>
+                <span className="text-sm font-mono text-black text-right max-w-[60%] break-all">
                   {item.value}
                 </span>
               </motion.div>

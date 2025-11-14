@@ -4,21 +4,21 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+  "inline-flex items-center rounded-lg border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
   {
     variants: {
       variant: {
         default:
-          "border-transparent bg-phala-lime text-phala-g09 shadow hover:bg-phala-lime/80",
+          "border-transparent bg-primary text-black shadow-sm hover:bg-primary/90",
         secondary:
-          "border-transparent bg-phala-g08/20 text-phala-g01 hover:bg-phala-g08/30",
+          "border-transparent bg-gray-100 text-black hover:bg-gray-200",
         destructive:
-          "border-transparent bg-destructive text-destructive-foreground shadow hover:bg-destructive/80",
-        outline: "text-phala-g01 border-phala-g08/30",
+          "border-transparent bg-red-500 text-white shadow hover:bg-red-600",
+        outline: "text-black border-gray-300 bg-white hover:bg-gray-50",
         success:
-          "border-transparent bg-green-500/20 text-green-600 shadow-sm",
+          "border-transparent bg-green-100 text-green-700 shadow-sm",
         warning:
-          "border-transparent bg-yellow-500/20 text-yellow-600 shadow-sm",
+          "border-transparent bg-yellow-100 text-yellow-700 shadow-sm",
       },
     },
     defaultVariants: {

@@ -113,32 +113,32 @@ export function AttestationVerifier() {
           </div>
         </div>
         <div className="space-y-2">
-          <h2 className="text-3xl font-bold bg-gradient-to-br from-gray-800 to-gray-600 bg-clip-text text-transparent">Attestation Verifier</h2>
-          <p className="text-gray-600 max-w-md mx-auto">
+          <h2 className="text-3xl font-bold text-black">Attestation Verifier</h2>
+          <p className="text-gray-700 max-w-md mx-auto">
             Verify TEE attestation quotes and validate platform trust
           </p>
         </div>
       </div>
       <div className="space-y-6 w-full">
           <div className="space-y-2">
-            <Label htmlFor="quote" className="text-sm font-medium">Attestation Quote (Hex)</Label>
+            <Label htmlFor="quote" className="text-sm font-semibold text-black">Attestation Quote (Hex)</Label>
             <textarea
               id="quote"
               value={quote}
               onChange={(e) => setQuote(e.target.value)}
               placeholder="Enter hex-encoded attestation quote (with or without 0x prefix)"
-              className="w-full px-3 py-3 border border-input rounded-md h-32 font-mono text-xs text-gray-900 bg-white resize-none focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+              className="w-full px-3 py-3 border border-gray-300 rounded-md h-32 font-mono text-xs text-black bg-white resize-none focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="eventLog" className="text-sm font-medium">Event Log (Optional)</Label>
+            <Label htmlFor="eventLog" className="text-sm font-semibold text-black">Event Log (Optional)</Label>
             <textarea
               id="eventLog"
               value={eventLog}
               onChange={(e) => setEventLog(e.target.value)}
               placeholder="Enter hex-encoded event log (optional)"
-              className="w-full px-3 py-3 border border-input rounded-md h-20 font-mono text-xs text-gray-900 bg-white resize-none focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+              className="w-full px-3 py-3 border border-gray-300 rounded-md h-20 font-mono text-xs text-black bg-white resize-none focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
             />
           </div>
 
@@ -161,7 +161,7 @@ export function AttestationVerifier() {
           </Button>
 
           {error && (
-            <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-lg text-destructive">
+            <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700">
               {error}
             </div>
           )}
@@ -180,16 +180,16 @@ export function AttestationVerifier() {
                 {result.verified ? 'Quote Verified' : 'Verification Failed'}
               </CardTitle>
             </div>
-            <CardDescription className="text-gray-700">{result.message}</CardDescription>
+            <CardDescription className="text-black">{result.message}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
 
             <div className="bg-gray-100 rounded-lg p-4">
-                <h4 className="font-semibold mb-3 text-gray-900">Verification Details</h4>
+                <h4 className="font-semibold mb-3 text-black">Verification Details</h4>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="text-xs text-gray-600">Trust Level</label>
+                    <label className="text-xs text-gray-700">Trust Level</label>
                     <div className={`inline-block px-2 py-1 rounded text-sm font-semibold ${getTrustLevelColor(result.trustLevel)}`}>
                       {result.trustLevel.toUpperCase()}
                     </div>
@@ -197,31 +197,31 @@ export function AttestationVerifier() {
 
                   <div>
                     <label className="text-xs text-gray-600">TEE Type</label>
-                    <p className="text-sm font-medium text-gray-900">{result.details.teeType}</p>
+                    <p className="text-sm font-medium text-black">{result.details.teeType}</p>
                   </div>
 
                   <div>
                     <label className="text-xs text-gray-600">Quote Status</label>
-                    <p className="text-sm font-medium text-gray-900">{result.details.quoteStatus}</p>
+                    <p className="text-sm font-medium text-black">{result.details.quoteStatus}</p>
                   </div>
 
                   <div>
                     <label className="text-xs text-gray-600">Signature</label>
-                    <p className="text-sm font-medium text-gray-900">
+                    <p className="text-sm font-medium text-black">
                       {result.details.signatureValid ? '✅ Valid' : '❌ Invalid'}
                     </p>
                   </div>
 
                   <div>
                     <label className="text-xs text-gray-600">Timestamp</label>
-                    <p className="text-sm font-medium text-gray-900">
+                    <p className="text-sm font-medium text-black">
                       {new Date(result.details.timestamp).toLocaleString()}
                     </p>
                   </div>
 
                   <div>
                     <label className="text-xs text-gray-600">Freshness</label>
-                    <p className="text-sm font-medium text-gray-900">
+                    <p className="text-sm font-medium text-black">
                       {result.details.isRecent ? '✅ Recent' : '⚠️ Stale'}
                     </p>
                   </div>
@@ -243,17 +243,17 @@ export function AttestationVerifier() {
                 </div>
 
                 <details className="mt-4">
-                  <summary className="cursor-pointer text-sm font-medium text-gray-900">TEE Measurements</summary>
+                  <summary className="cursor-pointer text-sm font-medium text-black">TEE Measurements</summary>
                   <div className="mt-2 space-y-2">
                     <div>
                       <label className="text-xs text-gray-600">MR Enclave</label>
                       <div className="flex items-center gap-2">
-                        <p className="font-mono text-xs text-gray-900 break-all bg-white p-2 rounded border flex-1">
+                        <p className="font-mono text-xs text-black break-all bg-white p-2 rounded border flex-1">
                           {result.details.measurements.mrEnclave}
                         </p>
                         <button
                           onClick={() => copyToClipboard(result.details.measurements.mrEnclave, 'MR Enclave')}
-                          className="text-gray-400 hover:text-gray-600"
+                          className="text-gray-500 hover:text-gray-700"
                         >
                           <Copy className="h-4 w-4" />
                         </button>
@@ -262,12 +262,12 @@ export function AttestationVerifier() {
                     <div>
                       <label className="text-xs text-gray-600">MR Signer</label>
                       <div className="flex items-center gap-2">
-                        <p className="font-mono text-xs text-gray-900 break-all bg-white p-2 rounded border flex-1">
+                        <p className="font-mono text-xs text-black break-all bg-white p-2 rounded border flex-1">
                           {result.details.measurements.mrSigner}
                         </p>
                         <button
                           onClick={() => copyToClipboard(result.details.measurements.mrSigner, 'MR Signer')}
-                          className="text-gray-400 hover:text-gray-600"
+                          className="text-gray-500 hover:text-gray-700"
                         >
                           <Copy className="h-4 w-4" />
                         </button>
@@ -285,7 +285,7 @@ export function AttestationVerifier() {
                   </div>
 
                   <div>
-                    <label className="text-xs text-gray-600">Quote Hash</label>
+                    <label className="text-xs text-gray-700">Quote Hash</label>
                     <div className="flex items-center gap-2">
                       <p className="font-mono text-xs text-gray-900 break-all bg-white p-2 rounded border flex-1">
                         {result.quoteHash}
@@ -300,19 +300,19 @@ export function AttestationVerifier() {
                   </div>
 
                   <div>
-                    <label className="text-xs text-gray-600">Attestation Checksum</label>
-                    <p className="font-mono text-xs text-gray-900 break-all bg-white p-2 rounded border">
+                    <label className="text-xs text-gray-700">Attestation Checksum</label>
+                    <p className="font-mono text-xs text-black break-all bg-white p-2 rounded border">
                       {result.attestation.checksum}
                     </p>
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-xs text-gray-600">Verification Links</label>
+                    <label className="text-xs text-gray-700">Verification Links</label>
                     <a
                       href={result.attestation.phalaVerificationUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="block text-sm text-blue-600 hover:text-blue-800 underline"
+                      className="block text-sm text-primary hover:text-primary/80 underline"
                     >
                       🔗 Verify on Phala Cloud →
                     </a>
@@ -320,7 +320,7 @@ export function AttestationVerifier() {
                       href={result.attestation.t16zVerificationUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="block text-sm text-blue-600 hover:text-blue-800 underline"
+                      className="block text-sm text-primary hover:text-primary/80 underline"
                     >
                       🔍 Verify on t16z Explorer →
                     </a>

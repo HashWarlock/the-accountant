@@ -1,20 +1,9 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "The Accountant - TEE-Secured Wallet Infrastructure",
-  description: "Enterprise-grade deterministic wallet infrastructure powered by Phala Network's Intel TDX TEE technology",
+  title: "AI Wallet Copilot - TEE-Secured Wallet Infrastructure",
+  description: "Enterprise-grade AI-powered deterministic wallet infrastructure powered by Phala Network's Intel TDX TEE technology",
 };
 
 export default function RootLayout({
@@ -24,9 +13,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+      <body className="antialiased font-text">
         {children}
       </body>
     </html>

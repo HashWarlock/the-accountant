@@ -37,12 +37,11 @@ export function CollapsibleDetails({
       open={isOpen}
       onOpenChange={setIsOpen}
       className={cn(
-        "bg-gradient-to-br from-phala-g09/10 to-phala-g09/5",
+        "bg-white border-2 border-gray-200",
         "backdrop-blur-md rounded-2xl",
-        "border border-phala-g08/20",
-        "shadow-lg shadow-phala-g09/10",
+        "shadow-lg",
         "transition-all duration-300",
-        isOpen && "shadow-xl shadow-phala-lime/10 border-phala-lime/20",
+        isOpen && "shadow-xl border-primary/30",
         className
       )}
     >
@@ -51,7 +50,7 @@ export function CollapsibleDetails({
           variant="ghost"
           className={cn(
             "w-full p-6 justify-between",
-            "hover:bg-phala-g08/10",
+            "hover:bg-gray-50",
             "transition-all duration-200",
             "group"
           )}
@@ -63,9 +62,9 @@ export function CollapsibleDetails({
                 transition={{ duration: 0.3 }}
                 className={cn(
                   "h-10 w-10 rounded-xl",
-                  "bg-gradient-to-br from-phala-lime/20 to-phala-lime/10",
+                  "bg-gradient-to-br from-primary/20 to-primary/10",
                   "flex items-center justify-center",
-                  "border border-phala-lime/30",
+                  "border border-primary/30",
                   "group-hover:shadow-md group-hover:shadow-phala-lime/20",
                   "transition-shadow duration-200"
                 )}
@@ -74,11 +73,11 @@ export function CollapsibleDetails({
               </motion.div>
             )}
             <div className="text-left">
-              <h3 className="text-lg font-semibold text-phala-g00 group-hover:text-phala-lime transition-colors">
+              <h3 className="text-xl font-bold text-black group-hover:text-primary transition-colors">
                 {title}
               </h3>
               {summary && !isOpen && (
-                <p className="text-sm text-phala-g02 mt-1">{summary}</p>
+                <p className="text-base text-gray-600 mt-1">{summary}</p>
               )}
             </div>
             {badge && <div className="ml-auto mr-4">{badge}</div>}
@@ -87,7 +86,7 @@ export function CollapsibleDetails({
             animate={{ rotate: isOpen ? 180 : 0 }}
             transition={{ duration: 0.2 }}
             className={cn(
-              "text-phala-g03 group-hover:text-phala-lime",
+              "text-gray-600 group-hover:text-primary",
               "transition-colors duration-200"
             )}
           >
@@ -131,21 +130,20 @@ export function DetailItem({
       animate={{ opacity: 1, x: 0 }}
       className={cn("group", className)}
     >
-      <label className="text-xs font-bold text-phala-g03 uppercase tracking-wider">
+      <label className="text-sm font-bold text-black uppercase tracking-wider">
         {label}
       </label>
       <div className="flex items-center gap-2 mt-1">
         <code
           className={cn(
             "flex-1 px-4 py-3",
-            "bg-gradient-to-r from-phala-g09/20 to-phala-g09/10",
+            "bg-gray-50 border border-gray-200",
             "backdrop-blur-sm rounded-xl",
-            "border border-phala-g08/20",
-            "text-phala-g01",
-            "group-hover:border-phala-lime/30",
-            "group-hover:shadow-md group-hover:shadow-phala-lime/10",
+            "text-black",
+            "group-hover:border-primary/30",
+            "group-hover:shadow-md",
             "transition-all duration-200",
-            mono ? "font-mono text-xs break-all" : "text-sm"
+            mono ? "font-mono text-sm break-all" : "text-base"
           )}
         >
           {value}
@@ -158,7 +156,7 @@ export function DetailItem({
             className={cn(
               "opacity-0 group-hover:opacity-100",
               "transition-opacity duration-200",
-              "hover:text-phala-lime"
+              "hover:text-primary"
             )}
           >
             <svg

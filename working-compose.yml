@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  web:
+    image: marvintong/the-accountant:v1.8.2
+    container_name: ai-wallet-copilot
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=file:./dev.db
+      - EXPOSE_INFO=false
+      - APP_NAMESPACE=ai-wallet-copilot-v1
+      - ENABLE_ATTESTATION_UPLOAD=true
+    volumes:
+      - /var/run/dstack.sock:/var/run/dstack.sock:ro
+      - db-data:/app/prisma
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  db-data:

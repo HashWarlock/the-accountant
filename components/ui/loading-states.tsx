@@ -107,7 +107,7 @@ export function PulseLoader({ size = "md", className }: PulseLoaderProps) {
   return (
     <div className={cn("relative", sizeClasses[size], className)}>
       <motion.div
-        className="absolute inset-0 rounded-full bg-phala-lime/20"
+        className="absolute inset-0 rounded-full bg-primary/20"
         animate={{
           scale: [1, 1.5, 1],
           opacity: [0.5, 0, 0.5],
@@ -119,7 +119,7 @@ export function PulseLoader({ size = "md", className }: PulseLoaderProps) {
         }}
       />
       <motion.div
-        className="absolute inset-0 rounded-full bg-phala-lime/30"
+        className="absolute inset-0 rounded-full bg-primary/30"
         animate={{
           scale: [1, 1.3, 1],
           opacity: [0.7, 0, 0.7],
@@ -131,7 +131,7 @@ export function PulseLoader({ size = "md", className }: PulseLoaderProps) {
           delay: 0.5,
         }}
       />
-      <div className="absolute inset-0 rounded-full bg-phala-lime/40" />
+      <div className="absolute inset-0 rounded-full bg-primary/40" />
     </div>
   );
 }
@@ -177,12 +177,12 @@ export function ProgressBar({ progress = 0, className, showLabel = false }: Prog
       {showLabel && (
         <div className="flex justify-between text-sm">
           <span className="text-phala-g02">Loading...</span>
-          <span className="text-phala-lime font-medium">{progress}%</span>
+          <span className="text-primary font-medium">{progress}%</span>
         </div>
       )}
       <div className="h-2 bg-phala-g08/20 rounded-full overflow-hidden">
         <motion.div
-          className="h-full bg-gradient-to-r from-phala-lime to-phala-lime/70 rounded-full"
+          className="h-full bg-gradient-to-r from-primary to-primary/70 rounded-full"
           initial={{ width: 0 }}
           animate={{ width: `${progress}%` }}
           transition={{

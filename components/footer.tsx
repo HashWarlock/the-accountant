@@ -16,7 +16,7 @@ export function Footer() {
     },
     {
       name: "Phala",
-      logo: "/phala-logo-white.png",
+      logo: "/phala-logo-black.png",
       url: "https://phala.com",
       description: "",
     },
@@ -29,7 +29,7 @@ export function Footer() {
   ];
 
   return (
-    <footer className="relative mt-24 border-t border-phala-g08/20 bg-gradient-to-b from-transparent to-phala-g09/5">
+    <footer className="relative mt-24 border-t border-gray-200 bg-gradient-to-b from-transparent to-gray-50">
       <div className="container max-w-6xl mx-auto px-4 py-16">
         {/* Main Footer Content */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
@@ -41,17 +41,17 @@ export function Footer() {
             className="space-y-4"
           >
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-phala-lime/10 flex items-center justify-center">
-                <Shield className="h-5 w-5 text-phala-lime" />
+              <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                <Shield className="h-5 w-5 text-primary" />
               </div>
               <div>
-                <h3 className="font-bold text-phala-g00">The Accountant</h3>
+                <h3 className="font-bold text-black">The Accountant</h3>
                 <Badge variant="outline" className="text-xs mt-1">
                   TEE Secured
                 </Badge>
               </div>
             </div>
-            <p className="text-sm text-phala-g02 leading-relaxed">
+            <p className="text-sm text-gray-700 leading-relaxed">
               Enterprise-grade cryptographic operations powered by Intel TDX TEE technology.
               Hardware-level security for your digital assets.
             </p>
@@ -64,22 +64,22 @@ export function Footer() {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="space-y-4"
           >
-            <h4 className="font-semibold text-phala-g00">Key Features</h4>
-            <ul className="space-y-2 text-sm text-phala-g02">
+            <h4 className="font-semibold text-black">Key Features</h4>
+            <ul className="space-y-2 text-sm text-gray-700">
               <li className="flex items-center gap-2">
-                <div className="h-1.5 w-1.5 rounded-full bg-phala-lime" />
+                <div className="h-1.5 w-1.5 rounded-full bg-primary" />
                 Deterministic Key Generation
               </li>
               <li className="flex items-center gap-2">
-                <div className="h-1.5 w-1.5 rounded-full bg-phala-lime" />
+                <div className="h-1.5 w-1.5 rounded-full bg-primary" />
                 Remote Attestation
               </li>
               <li className="flex items-center gap-2">
-                <div className="h-1.5 w-1.5 rounded-full bg-phala-lime" />
+                <div className="h-1.5 w-1.5 rounded-full bg-primary" />
                 Audit Trail & Verification
               </li>
               <li className="flex items-center gap-2">
-                <div className="h-1.5 w-1.5 rounded-full bg-phala-lime" />
+                <div className="h-1.5 w-1.5 rounded-full bg-primary" />
                 Secure Message Signing
               </li>
             </ul>
@@ -92,7 +92,7 @@ export function Footer() {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="space-y-4"
           >
-            <h4 className="font-semibold text-phala-g00">Built With</h4>
+            <h4 className="font-semibold text-black">Built With</h4>
             <div className="flex flex-wrap gap-2">
               <Badge variant="secondary">Next.js 15</Badge>
               <Badge variant="secondary">React 19</Badge>
@@ -104,7 +104,7 @@ export function Footer() {
           </motion.div>
         </div>
 
-        <Separator className="bg-phala-g08/20" />
+        <Separator className="bg-gray-200" />
 
         {/* Partners Section */}
         <motion.div
@@ -113,7 +113,7 @@ export function Footer() {
           transition={{ duration: 0.5, delay: 0.3 }}
           className="py-12"
         >
-          <p className="text-xs font-bold text-phala-g03 uppercase tracking-wider text-center mb-8">
+          <p className="text-xs font-bold text-gray-500 uppercase tracking-wider text-center mb-8">
             POWERED BY
           </p>
           <div className="flex items-center justify-center gap-8 md:gap-12">
@@ -134,12 +134,12 @@ export function Footer() {
                     <Image
                       src={link.logo}
                       alt={link.name}
-                      width={80}
-                      height={24}
-                      className={`object-contain opacity-60 group-hover:opacity-100 transition-opacity duration-300 ${link.name !== "Phala" ? "brightness-0 invert" : ""}`}
+                      width={100}
+                      height={32}
+                      className="object-contain opacity-80 group-hover:opacity-100 transition-opacity duration-300"
                     />
                   </div>
-                  <span className="text-xs text-phala-g03 group-hover:text-phala-lime transition-colors">
+                  <span className="text-xs text-gray-500 group-hover:text-primary transition-colors">
                     {link.description}
                   </span>
                 </div>
@@ -148,7 +148,7 @@ export function Footer() {
           </div>
         </motion.div>
 
-        <Separator className="bg-phala-g08/20" />
+        <Separator className="bg-gray-200" />
 
         {/* Bottom Section */}
         <motion.div
@@ -157,7 +157,7 @@ export function Footer() {
           transition={{ duration: 0.5, delay: 0.5 }}
           className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4"
         >
-          <div className="flex items-center gap-4 text-sm text-phala-g02">
+          <div className="flex items-center gap-4 text-sm text-gray-600">
             <span>© 2025 The Accountant</span>
             <Badge variant="success" className="text-xs">
               <Server className="h-3 w-3 mr-1" />
@@ -170,7 +170,7 @@ export function Footer() {
               href="https://github.com/HashWarlock/the-accountant"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-phala-g03 hover:text-phala-lime transition-colors flex items-center gap-2 text-sm"
+              className="text-gray-600 hover:text-primary transition-colors flex items-center gap-2 text-sm"
             >
               <Github className="h-4 w-4" />
               View Source
@@ -179,7 +179,7 @@ export function Footer() {
               href="https://docs.phala.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-phala-g03 hover:text-phala-lime transition-colors flex items-center gap-2 text-sm"
+              className="text-gray-600 hover:text-primary transition-colors flex items-center gap-2 text-sm"
             >
               <ExternalLink className="h-4 w-4" />
               Documentation
@@ -189,7 +189,7 @@ export function Footer() {
       </div>
 
       {/* Decorative gradient line */}
-      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-phala-lime/30 to-transparent" />
+      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
     </footer>
   );
 }
