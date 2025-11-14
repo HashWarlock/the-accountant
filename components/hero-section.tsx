@@ -10,16 +10,17 @@ export function HeroSection() {
   };
 
   return (
-    <section className="relative min-h-[80vh] flex items-center justify-center overflow-hidden">
-      {/* Animated background gradient */}
-      <div className="absolute inset-0 bg-gradient-to-br from-black via-gray-900 to-black" />
+    <section className="relative min-h-[80vh] flex items-center justify-center overflow-hidden bg-background">
+      {/* Vibrant gradient background - Figma style */}
+      <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-background to-primary/20" />
+      <div className="absolute inset-0 bg-gradient-to-tr from-primary/10 via-transparent to-purple-500/10" />
 
       {/* Animated mesh pattern */}
       <div className="absolute inset-0">
         <div
-          className="absolute inset-0 opacity-10"
+          className="absolute inset-0 opacity-20"
           style={{
-            backgroundImage: `repeating-linear-gradient(45deg, transparent, transparent 35px, rgba(65, 224, 148, 0.05) 35px, rgba(65, 224, 148, 0.05) 70px)`,
+            backgroundImage: `repeating-linear-gradient(45deg, transparent, transparent 35px, hsl(var(--primary) / 0.1) 35px, hsl(var(--primary) / 0.1) 70px)`,
             backgroundSize: '100px 100px'
           }}
         />
@@ -30,7 +31,7 @@ export function HeroSection() {
         {[...Array(6)].map((_, i) => (
           <motion.div
             key={i}
-            className="absolute w-2 h-2 bg-phala-lime/20 rounded-full"
+            className="absolute w-2 h-2 bg-primary/30 rounded-full"
             initial={{
               x: (i * 320) % 1920,
               y: 1080,
@@ -62,15 +63,15 @@ export function HeroSection() {
             transition={{ delay: 0.2, duration: 0.6 }}
             className="flex justify-center gap-3 flex-wrap"
           >
-            <Badge variant="outline" className="px-3 py-1.5 border-phala-lime/30 bg-phala-lime/10">
+            <Badge variant="outline" className="px-3 py-1.5 border-primary bg-primary/10 text-black font-medium">
               <Shield className="w-3 h-3 mr-1.5" />
               Intel TDX TEE
             </Badge>
-            <Badge variant="outline" className="px-3 py-1.5 border-phala-lime/30 bg-phala-lime/10">
+            <Badge variant="outline" className="px-3 py-1.5 border-primary bg-primary/10 text-black font-medium">
               <Lock className="w-3 h-3 mr-1.5" />
               Hardware Security
             </Badge>
-            <Badge variant="outline" className="px-3 py-1.5 border-phala-lime/30 bg-phala-lime/10">
+            <Badge variant="outline" className="px-3 py-1.5 border-primary bg-primary/10 text-black font-medium">
               <Cpu className="w-3 h-3 mr-1.5" />
               Trusted Execution
             </Badge>
@@ -83,11 +84,11 @@ export function HeroSection() {
             transition={{ delay: 0.3, duration: 0.8 }}
             className="text-5xl md:text-7xl font-bold leading-tight"
           >
-            <span className="bg-gradient-to-br from-phala-g00 via-phala-g01 to-phala-lime bg-clip-text text-transparent">
-              Secure Wallet
+            <span className="text-black">
+              AI Wallet
             </span>
             <br />
-            <span className="text-phala-g01">Infrastructure</span>
+            <span className="text-primary">Copilot</span>
           </motion.h1>
 
           {/* Animated subheading */}
@@ -95,11 +96,11 @@ export function HeroSection() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5, duration: 0.8 }}
-            className="text-xl md:text-2xl text-phala-g02 max-w-3xl mx-auto leading-relaxed"
+            className="text-xl md:text-2xl text-gray-700 max-w-3xl mx-auto leading-relaxed"
           >
-            Enterprise-grade cryptographic operations powered by{" "}
-            <span className="text-phala-lime font-semibold">Intel TDX TEE</span> technology.
-            Create, sign, and verify with hardware-level security guarantees.
+            AI-powered wallet management with enterprise-grade security powered by{" "}
+            <span className="text-primary font-semibold">Intel TDX TEE</span> technology.
+            Intelligent automation with hardware-level security guarantees.
           </motion.p>
 
           {/* Feature highlights */}
@@ -128,10 +129,10 @@ export function HeroSection() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.9 + index * 0.1, duration: 0.6 }}
-                className="bg-phala-g09/5 backdrop-blur-sm rounded-xl p-6 border border-phala-g08/20"
+                className="bg-secondary/30 backdrop-blur-sm rounded-xl p-6 border border-border"
               >
-                <h3 className="text-phala-g00 font-semibold mb-2">{feature.title}</h3>
-                <p className="text-sm text-phala-g02">{feature.description}</p>
+                <h3 className="text-black font-semibold mb-2">{feature.title}</h3>
+                <p className="text-sm text-gray-600">{feature.description}</p>
               </motion.div>
             ))}
           </motion.div>
@@ -145,7 +146,7 @@ export function HeroSection() {
           >
             <button
               onClick={scrollToContent}
-              className="inline-flex flex-col items-center gap-2 text-phala-g03 hover:text-phala-lime transition-colors cursor-pointer"
+              className="inline-flex flex-col items-center gap-2 text-gray-600 hover:text-primary transition-colors cursor-pointer"
             >
               <span className="text-sm font-medium">Get Started</span>
               <motion.div

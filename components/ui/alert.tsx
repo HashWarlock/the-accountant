@@ -8,7 +8,7 @@ const alertVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-phala-g09/5 text-phala-g01 border-phala-g08/20",
+        default: "bg-white text-black border-gray-200",
         destructive:
           "border-destructive/50 text-destructive dark:border-destructive [&>svg]:text-destructive",
         success: "bg-green-500/10 text-green-600 border-green-500/30 [&>svg]:text-green-600",
@@ -53,7 +53,7 @@ const AlertDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("text-sm [&_p]:leading-relaxed", className)}
+    className={cn("text-base [&_p]:leading-relaxed", className)}
     {...props}
   />
 ))

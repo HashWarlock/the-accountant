@@ -89,16 +89,16 @@ export function SignupForm({ onSuccess }: SignupFormProps) {
           transition={{ duration: 0.3 }}
           className="flex justify-center"
         >
-          <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-phala-lime/20 to-phala-lime/10 backdrop-blur-sm flex items-center justify-center border border-phala-lime/30 shadow-lg shadow-phala-lime/20">
-            <Wallet className="h-8 w-8 text-phala-lime" />
+          <div className="h-16 w-16 rounded-2xl bg-primary/10 backdrop-blur-sm flex items-center justify-center border border-primary/30 shadow-lg">
+            <Wallet className="h-8 w-8 text-primary" />
           </div>
         </motion.div>
 
         <div className="space-y-2">
-          <h2 className="text-3xl font-bold bg-gradient-to-br from-phala-g00 to-phala-g01 bg-clip-text text-transparent">
+          <h2 className="text-3xl font-bold text-black">
             Create Secure Wallet
           </h2>
-          <p className="text-phala-g02 max-w-md mx-auto">
+          <p className="text-gray-700 max-w-md mx-auto">
             Generate your TEE-backed wallet with deterministic keys and hardware-level security
           </p>
         </div>
@@ -108,7 +108,7 @@ export function SignupForm({ onSuccess }: SignupFormProps) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.2, duration: 0.5 }}
-        className="bg-phala-g09/5 backdrop-blur-sm rounded-2xl p-8 border border-phala-g08/20"
+        className="bg-gray-50 backdrop-blur-sm rounded-2xl p-8 border border-gray-300"
       >
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -117,7 +117,7 @@ export function SignupForm({ onSuccess }: SignupFormProps) {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="flex items-center gap-2 text-phala-g01">
+                  <FormLabel className="flex items-center gap-2 text-black font-semibold">
                     <Mail className="h-4 w-4" />
                     Email Address
                   </FormLabel>
@@ -126,7 +126,7 @@ export function SignupForm({ onSuccess }: SignupFormProps) {
                       placeholder="alice@example.com"
                       {...field}
                       disabled={loading}
-                      className="h-12 bg-phala-g09/10 border-phala-g08/30 focus:border-phala-lime transition-colors"
+                      className="h-12 bg-white border-gray-300 focus:border-primary transition-colors text-black"
                     />
                   </FormControl>
                   <FormDescription>
@@ -142,7 +142,7 @@ export function SignupForm({ onSuccess }: SignupFormProps) {
               name="userId"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="flex items-center gap-2 text-phala-g01">
+                  <FormLabel className="flex items-center gap-2 text-black font-semibold">
                     <User className="h-4 w-4" />
                     User ID
                   </FormLabel>
@@ -151,7 +151,7 @@ export function SignupForm({ onSuccess }: SignupFormProps) {
                       placeholder="alice"
                       {...field}
                       disabled={loading}
-                      className="h-12 bg-phala-g09/10 border-phala-g08/30 focus:border-phala-lime transition-colors"
+                      className="h-12 bg-white border-gray-300 focus:border-primary transition-colors text-black"
                     />
                   </FormControl>
                   <FormDescription>
@@ -196,13 +196,13 @@ export function SignupForm({ onSuccess }: SignupFormProps) {
               title="Wallet Created Successfully!"
               summary={`User ID: ${userData.user.userId} • ${userData.user.address.slice(0, 6)}...${userData.user.address.slice(-4)}`}
               defaultOpen={true}
-              icon={<CheckCircle className="h-6 w-6 text-phala-lime" />}
+              icon={<CheckCircle className="h-6 w-6 text-primary" />}
               badge={
-                <Badge variant="outline" className="border-phala-lime/30 text-phala-lime bg-phala-lime/10">
+                <Badge variant="outline" className="border-primary/30 text-black bg-primary">
                   TEE Secured
                 </Badge>
               }
-              className="border-phala-lime/30 bg-gradient-to-br from-phala-lime/10 to-phala-g09/10"
+              className="border-primary/30 bg-green-50"
             >
               <div className="grid gap-3">
                 <DetailItem
@@ -229,9 +229,9 @@ export function SignupForm({ onSuccess }: SignupFormProps) {
                 />
               </div>
 
-              <Alert className="mt-4 border-phala-lime/30 bg-gradient-to-r from-phala-lime/10 to-phala-g09/10">
-                <AlertDescription className="text-sm text-phala-g01">
-                  <strong className="text-phala-lime">🔐 Security Note:</strong> Your private key is derived deterministically
+              <Alert className="mt-4 border-primary/30 bg-yellow-50">
+                <AlertDescription className="text-sm text-black">
+                  <strong className="text-primary">🔐 Security Note:</strong> Your private key is derived deterministically
                   from your User ID within the secure TEE enclave. Save these credentials securely.
                 </AlertDescription>
               </Alert>

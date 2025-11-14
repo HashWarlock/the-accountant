@@ -173,14 +173,14 @@ export function AuditLogViewer({ userId }: AuditLogViewerProps) {
     <div className="p-6 max-w-6xl mx-auto">
       <div className="mb-6">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-2xl font-bold flex items-center gap-2">
+          <h2 className="text-2xl font-bold flex items-center gap-2 text-black">
             <Shield className="h-6 w-6" />
             Audit Log Trail
           </h2>
           <div className="flex gap-2">
             <button
               onClick={() => router.push('/audit')}
-              className="px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-1.5 transition-colors"
+              className="px-3 py-1.5 bg-primary text-white rounded-lg hover:bg-primary/90 flex items-center gap-1.5 transition-colors"
             >
               <Search className="h-4 w-4" />
               Search Another User
@@ -190,11 +190,11 @@ export function AuditLogViewer({ userId }: AuditLogViewerProps) {
 
         <div className="flex flex-wrap gap-4 mb-4">
           <div className="flex items-center gap-2">
-            <Filter className="h-4 w-4 text-gray-600" />
+            <Filter className="h-4 w-4 text-gray-500" />
             <select
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
-              className="px-3 py-1 border rounded text-gray-900 bg-white"
+              className="px-3 py-1 border-gray-300 border rounded text-black bg-white"
             >
               <option value="all">All Operations</option>
               <option value="signup">Signup</option>
@@ -208,20 +208,20 @@ export function AuditLogViewer({ userId }: AuditLogViewerProps) {
             placeholder="Search logs..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="px-3 py-1 border rounded flex-1 min-w-[200px] text-gray-900 bg-white"
+            className="px-3 py-1 border-gray-300 border rounded flex-1 min-w-[200px] text-black bg-white"
           />
           
           <div className="flex gap-2">
             <button
               onClick={() => exportLogs('json')}
-              className="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 flex items-center gap-1"
+              className="px-3 py-1 bg-primary text-white rounded hover:bg-primary/90 flex items-center gap-1"
             >
               <Download className="h-4 w-4" />
               Export JSON
             </button>
             <button
               onClick={() => exportLogs('csv')}
-              className="px-3 py-1 bg-green-600 text-white rounded hover:bg-green-700 flex items-center gap-1"
+              className="px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600 flex items-center gap-1"
             >
               <Download className="h-4 w-4" />
               Export CSV
@@ -231,19 +231,19 @@ export function AuditLogViewer({ userId }: AuditLogViewerProps) {
         
         <div className="flex items-center justify-between">
           <p className="text-sm text-gray-600">
-            Found {filteredLogs.length} audit log{filteredLogs.length !== 1 ? 's' : ''} for user: <span className="font-mono font-semibold bg-blue-100 text-blue-800 px-2 py-1 rounded">{userId}</span>
+            Found {filteredLogs.length} audit log{filteredLogs.length !== 1 ? 's' : ''} for user: <span className="font-mono font-semibold bg-primary/20 text-primary px-2 py-1 rounded">{userId}</span>
           </p>
         </div>
       </div>
 
       {filteredLogs.length === 0 ? (
         <div className="text-center py-8 bg-gray-50 rounded-lg">
-          <p className="text-gray-600">No audit logs found</p>
+          <p className="text-gray-700">No audit logs found</p>
         </div>
       ) : (
         <div className="space-y-4">
           {filteredLogs.map((log) => (
-            <div key={log.id} className="border rounded-lg overflow-hidden">
+            <div key={log.id} className="border-gray-300 border rounded-lg overflow-hidden">
               <div 
                 className="p-4 bg-white hover:bg-gray-50 cursor-pointer"
                 onClick={() => toggleExpanded(log.id)}
@@ -276,14 +276,14 @@ export function AuditLogViewer({ userId }: AuditLogViewerProps) {
                 </div>
                 
                 {log.message && (
-                  <p className="mt-2 text-sm text-gray-700">
+                  <p className="mt-2 text-sm text-black">
                     Message: <span className="font-mono">{log.message.substring(0, 50)}{log.message.length > 50 ? '...' : ''}</span>
                   </p>
                 )}
               </div>
               
               {expandedLogs.has(log.id) && (
-                <div className="border-t bg-gray-50 p-4 space-y-3">
+                <div className="border-t border-gray-200 bg-gray-50 p-4 space-y-3">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {log.address && (
                       <div>

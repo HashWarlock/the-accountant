@@ -5,26 +5,26 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-phala-lime focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-base font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "bg-phala-lime text-phala-g09 shadow-sm hover:bg-phala-lime-hover hover:shadow-glow active:bg-phala-lime-active phala-glow-hover",
+          "bg-primary text-black shadow-sm hover:bg-primary/90 hover:shadow-md active:scale-95",
         destructive:
-          "bg-danger text-white shadow-sm hover:bg-danger/90 hover:shadow-md",
+          "bg-red-600 text-white shadow-sm hover:bg-red-700 hover:shadow-md",
         outline:
-          "border-2 border-phala-g03 bg-transparent hover:bg-phala-g02 hover:border-phala-lime hover:shadow-sm",
+          "border-2 border-gray-300 bg-transparent text-black hover:bg-gray-50 hover:border-primary",
         secondary:
-          "bg-phala-g02 text-phala-g09 shadow-sm hover:bg-phala-g03 hover:shadow-md",
-        ghost: "hover:bg-phala-g01 hover:text-phala-g09",
-        link: "text-phala-lime hover:text-phala-lime-hover underline-offset-4 hover:underline font-semibold",
-        phala: "bg-gradient-brand text-phala-g09 shadow-glow hover:shadow-glow-hover font-semibold",
+          "bg-gray-100 text-black shadow-sm hover:bg-gray-200 hover:shadow-md",
+        ghost: "hover:bg-gray-100 text-black",
+        link: "text-primary hover:text-primary/80 underline-offset-4 hover:underline",
+        phala: "bg-primary text-black shadow-lg hover:shadow-xl hover:bg-primary/90 active:scale-95",
       },
       size: {
         default: "h-10 px-5 py-2",
         sm: "h-8 rounded-md px-3 text-xs",
-        lg: "h-12 rounded-md px-8 text-base",
+        lg: "h-12 rounded-lg px-8 text-base",
         icon: "h-10 w-10",
       },
     },

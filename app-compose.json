@@ -1,8 +1,8 @@
 {
-  "name": "dstack-js-sdk-demo",
-  "version": "1.0.0",
-  "description": "TEE-backed key management demo using dstack SDK",
-  "image": "ghcr.io/hashwarlock/the-accountant:latest",
+  "name": "ai-wallet-copilot",
+  "version": "1.8.2",
+  "description": "AI-powered wallet management with TEE security using dstack SDK",
+  "image": "marvintong/the-accountant:v1.8.2",
   "ports": {
     "3000": {
       "protocol": "http",
@@ -13,7 +13,9 @@
   "environment": {
     "NODE_ENV": "production",
     "DATABASE_URL": "file:./dev.db",
-    "EXPOSE_INFO": "false"
+    "EXPOSE_INFO": "false",
+    "APP_NAMESPACE": "ai-wallet-copilot-v1",
+    "ENABLE_ATTESTATION_UPLOAD": "true"
   },
   "volumes": [
     {
@@ -61,7 +63,7 @@
   },
   "routing": {
     "type": "http",
-    "domain": "dstack-demo.phala.network",
+    "domain": "ai-wallet-copilot.phala.network",
     "tls": {
       "enabled": true,
       "redirect_http": true

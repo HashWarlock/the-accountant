@@ -72,13 +72,13 @@ export function SignMessage({ userId: defaultUserId }: SignMessageProps) {
           transition={{ duration: 0.3 }}
           className="flex justify-center"
         >
-          <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-phala-lime/20 to-phala-lime/10 backdrop-blur-sm flex items-center justify-center border border-phala-lime/30 shadow-lg shadow-phala-lime/20">
-            <PenTool className="h-8 w-8 text-phala-lime" />
+          <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/10 backdrop-blur-sm flex items-center justify-center border border-primary/30 shadow-lg shadow-phala-lime/20">
+            <PenTool className="h-8 w-8 text-primary" />
           </div>
         </motion.div>
         <div className="space-y-2">
-          <h2 className="text-3xl font-bold bg-gradient-to-br from-phala-g00 to-phala-g01 bg-clip-text text-transparent">Sign Message</h2>
-          <p className="text-phala-g02 max-w-md mx-auto">
+          <h2 className="text-3xl font-bold text-black">Sign Message</h2>
+          <p className="text-gray-700 max-w-md mx-auto">
             Cryptographically sign a message using your TEE-backed private key
           </p>
         </div>
@@ -88,11 +88,11 @@ export function SignMessage({ userId: defaultUserId }: SignMessageProps) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.2, duration: 0.5 }}
-        className="bg-phala-g09/5 backdrop-blur-sm rounded-2xl p-8 border border-phala-g08/20"
+        className="bg-gray-50 backdrop-blur-sm rounded-2xl p-8 border border-gray-300"
       >
         <form onSubmit={handleSign} className="space-y-6">
           <div className="space-y-2">
-            <Label htmlFor="sign-userId" className="flex items-center gap-2 text-phala-g01">
+            <Label htmlFor="sign-userId" className="flex items-center gap-2 text-black font-semibold">
               User ID
             </Label>
             <Input
@@ -102,11 +102,11 @@ export function SignMessage({ userId: defaultUserId }: SignMessageProps) {
               onChange={(e) => setUserId(e.target.value)}
               required
               disabled={loading}
-              className="h-12 bg-phala-g09/10 border-phala-g08/30 focus:border-phala-lime transition-colors"
+              className="h-12 bg-white border-gray-300 focus:border-primary transition-colors text-black"
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="message" className="flex items-center gap-2 text-phala-g01">Message</Label>
+            <Label htmlFor="message" className="flex items-center gap-2 text-black font-semibold">Message</Label>
             <Input
               id="message"
               placeholder="Hello, dstack!"
@@ -114,7 +114,7 @@ export function SignMessage({ userId: defaultUserId }: SignMessageProps) {
               onChange={(e) => setMessage(e.target.value)}
               required
               disabled={loading}
-              className="h-12 bg-phala-g09/10 border-phala-g08/30 focus:border-phala-lime transition-colors"
+              className="h-12 bg-white border-gray-300 focus:border-primary transition-colors text-black"
             />
           </div>
           <Button type="submit" className="w-full h-12" variant="phala" disabled={loading}>
@@ -136,13 +136,13 @@ export function SignMessage({ userId: defaultUserId }: SignMessageProps) {
               title="Message Signed Successfully!"
               summary={`"${signatureData.message}" • ${signatureData.signature.slice(0, 10)}...`}
               defaultOpen={true}
-              icon={<CheckCircle className="h-6 w-6 text-phala-lime" />}
+              icon={<CheckCircle className="h-6 w-6 text-primary" />}
               badge={
-                <Badge variant="outline" className="border-phala-lime/30 text-phala-lime bg-phala-lime/10">
+                <Badge variant="outline" className="border-primary/30 text-primary bg-primary/10">
                   Signed
                 </Badge>
               }
-              className="border-phala-lime/30 bg-gradient-to-br from-phala-lime/10 to-phala-g09/10"
+              className="border-primary/30 bg-green-50"
             >
               <div className="grid gap-3">
                 <DetailItem
@@ -172,28 +172,28 @@ export function SignMessage({ userId: defaultUserId }: SignMessageProps) {
                 )}
               </div>
 
-              <div className="text-sm text-phala-g02 mt-2">
+              <div className="text-sm text-gray-600 mt-2">
                 Signed at: {new Date(signatureData.timestamp).toLocaleString()}
               </div>
 
               {/* Attestation Verification Links */}
               {(signatureData.phalaVerificationUrl || signatureData.t16zVerificationUrl) && (
-                <Card className="border-phala-lime/30 bg-gradient-to-br from-phala-lime/10 to-phala-g09/10 shadow-lg shadow-phala-lime/10">
+                <Card className="border-primary/30 bg-green-50 shadow-lg">
                   <CardHeader className="pb-3">
                     <div className="flex items-center space-x-2">
-                      <Shield className="h-5 w-5 text-phala-lime" />
-                      <CardTitle className="text-base font-bold text-phala-g00">TEE Attestation Generated</CardTitle>
+                      <Shield className="h-5 w-5 text-primary" />
+                      <CardTitle className="text-base font-bold text-black">TEE Attestation Generated</CardTitle>
                     </div>
                   </CardHeader>
                   <CardContent className="pt-0 space-y-3">
                     <div className="flex flex-col gap-2">
                       {signatureData.t16zVerificationUrl && (
-                        <Button variant="outline" size="sm" asChild className="border-phala-g08/30 hover:border-phala-lime hover:bg-phala-lime/10">
+                        <Button variant="outline" size="sm" asChild className="border-gray-300 hover:border-primary hover:bg-green-50">
                           <a
                             href={signatureData.t16zVerificationUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="justify-start text-phala-g01"
+                            className="justify-start text-black"
                           >
                             <ExternalLink className="h-4 w-4 mr-2" />
                             Verify on t16z Explorer
@@ -201,12 +201,12 @@ export function SignMessage({ userId: defaultUserId }: SignMessageProps) {
                         </Button>
                       )}
                       {signatureData.phalaVerificationUrl && (
-                        <Button variant="outline" size="sm" asChild className="border-phala-g08/30 hover:border-phala-lime hover:bg-phala-lime/10">
+                        <Button variant="outline" size="sm" asChild className="border-gray-300 hover:border-primary hover:bg-green-50">
                           <a
                             href={signatureData.phalaVerificationUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="justify-start text-phala-g01"
+                            className="justify-start text-black"
                           >
                             <ExternalLink className="h-4 w-4 mr-2" />
                             Verify on Phala Cloud
@@ -226,9 +226,9 @@ export function SignMessage({ userId: defaultUserId }: SignMessageProps) {
                 </Card>
               )}
 
-              <Alert className="border-phala-lime/30 bg-gradient-to-r from-phala-lime/10 to-phala-g09/10">
-                <AlertDescription className="text-sm text-phala-g01">
-                  <strong className="text-phala-lime">💡 Tip:</strong> Copy the signature and use it in the Verify tab to test verification!
+              <Alert className="border-primary/30 bg-yellow-50">
+                <AlertDescription className="text-sm text-black">
+                  <strong className="text-primary">💡 Tip:</strong> Copy the signature and use it in the Verify tab to test verification!
                 </AlertDescription>
               </Alert>
             </CollapsibleDetails>
