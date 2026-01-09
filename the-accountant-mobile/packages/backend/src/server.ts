@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import { createServer } from 'http';
 import cors from 'cors';
 import helmet from 'helmet';
 import authRoutes from './routes/auth.js';
@@ -8,13 +9,19 @@ import auditRoutes from './routes/audit.js';
 import adminRoutes from './routes/admin.js';
 import passkeyRoutes from './routes/passkey.js';
 import pcRoutes from './routes/pc.js';
+import sessionRoutes from './routes/session.js';
 import { prisma } from './lib/db.js';
 import { isTeeAvailable, getTeeInfo } from './lib/dstack.js';
 import { globalRateLimit, adminRateLimit, auditRateLimit } from './middleware/rate-limit.js';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
+import { initializeSocket } from './socket/index.js';
 
 const app = express();
+const httpServer = createServer(app);
 const PORT = process.env.PORT || 4000;
+
+// Initialize Socket.io
+const io = initializeSocket(httpServer);
 
 // Security middleware
 app.use(helmet({
@@ -95,6 +102,7 @@ app.use('/api/audit', auditRateLimit, auditRoutes);
 app.use('/api/admin', adminRateLimit, adminRoutes);
 app.use('/api/passkey', passkeyRoutes);
 app.use('/api/pc', pcRoutes);
+app.use('/api/session', sessionRoutes);
 
 // 404 handler
 app.use(notFoundHandler);
@@ -115,10 +123,11 @@ process.on('SIGINT', async () => {
   process.exit(0);
 });
 
-// Start server
-app.listen(PORT, () => {
+// Start server with HTTP server (for Socket.io support)
+httpServer.listen(PORT, () => {
   console.log(`\n🚀 ========== THE ACCOUNTANT MOBILE API ==========`);
   console.log(`📡 Server running on port ${PORT}`);
+  console.log(`🔌 WebSocket enabled at /v1/socket`);
   console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
   console.log(`🔐 APP Namespace: ${process.env.APP_NAMESPACE || 'the-accountant-mobile'}`);
   console.log(`⏰ Started at: ${new Date().toISOString()}`);
@@ -134,14 +143,16 @@ app.listen(PORT, () => {
   });
 
   // Check AI provider configuration
-  if (process.env.REDPILL_API_KEY) {
+  if (process.env.ANTHROPIC_AUTH_TOKEN || process.env.REDPILL_API_KEY) {
     console.log(`🤖 AI Provider: Redpill AI (TEE-Protected)`);
-    console.log(`🔗 Provider: https://redpill.ai`);
+    console.log(`🔗 Base URL: ${process.env.ANTHROPIC_BASE_URL || 'https://api.redpill.ai'}`);
+    console.log(`📦 Model: ${process.env.ANTHROPIC_MODEL || 'openai/gpt-oss-120b'}`);
+    console.log(`🛡️  TEE: Nvidia GPU TEE + Intel TDX`);
   } else if (process.env.ANTHROPIC_API_KEY) {
     console.log(`🤖 AI Provider: Anthropic Claude`);
   } else {
     console.log(`⚠️  AI Provider: Not configured (demo mode)`);
-    console.log(`   Set REDPILL_API_KEY or ANTHROPIC_API_KEY to enable LLM chat`);
+    console.log(`   Set ANTHROPIC_AUTH_TOKEN for Redpill or ANTHROPIC_API_KEY for Claude`);
   }
 });
 

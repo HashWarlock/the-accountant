@@ -191,9 +191,9 @@ export function keyToHex(keyResponse: GetKeyResponse): string {
  * @returns Object with key response and attestation quote
  */
 export async function getWalletKeyWithAttestation(
-  userId: string, 
-  operation: 'signup' | 'sign' | 'verify',
-  additionalData?: { message?: string; signature?: string }
+  userId: string,
+  operation: 'signup' | 'sign' | 'verify' | 'contract_execute',
+  additionalData?: Record<string, unknown>
 ): Promise<{
   keyResponse: GetKeyResponse
   attestationQuote?: string
@@ -216,7 +216,7 @@ export async function getWalletKeyWithAttestation(
     console.log(`\n🔏 [dstack] Generating attestation quote for operation: ${operation}`)
     
     // Create structured report data with operation context
-    const reportData = {
+    const reportData: Record<string, unknown> = {
       operation,
       userId,
       publicKey: account.publicKey,
@@ -224,8 +224,14 @@ export async function getWalletKeyWithAttestation(
       algorithm: 'secp256k1',
       timestamp: new Date().toISOString(),
       appNamespace: process.env.APP_NAMESPACE || 'the-accountant-v1',
-      ...(additionalData?.message && { message: additionalData.message.substring(0, 100) }), // Limit message length
-      ...(additionalData?.signature && { signature: additionalData.signature.substring(0, 66) }) // Limit signature length
+    }
+
+    // Add optional message and signature if present
+    if (additionalData?.message && typeof additionalData.message === 'string') {
+      reportData.message = additionalData.message.substring(0, 100) // Limit message length
+    }
+    if (additionalData?.signature && typeof additionalData.signature === 'string') {
+      reportData.signature = additionalData.signature.substring(0, 66) // Limit signature length
     }
     
     console.log(`📊 [dstack] Report data:`, JSON.stringify(reportData, null, 2))

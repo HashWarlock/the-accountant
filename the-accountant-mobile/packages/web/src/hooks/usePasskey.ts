@@ -6,7 +6,7 @@ import {
 import type {
   PublicKeyCredentialCreationOptionsJSON,
   PublicKeyCredentialRequestOptionsJSON,
-} from '@simplewebauthn/browser'
+} from '@simplewebauthn/types'
 
 // Use relative URLs so Vite proxy handles routing
 const API_BASE_URL = ''

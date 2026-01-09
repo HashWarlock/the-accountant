@@ -1,0 +1,123 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database for development
+  postgres:
+    image: postgres:16-alpine
+    container_name: accountant-mobile-postgres
+    environment:
+      - POSTGRES_USER=accountant
+      - POSTGRES_PASSWORD=dev_password_123
+      - POSTGRES_DB=accountant_mobile_db
+      - PGDATA=/var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - mobile-network
+    ports:
+      - "127.0.0.1:5433:5432"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U accountant -d accountant_mobile_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # Backend API Server
+  backend:
+    build:
+      context: ./packages/backend
+      dockerfile: Dockerfile
+    container_name: accountant-mobile-backend
+    ports:
+      - "4000:4000"
+    environment:
+      - NODE_ENV=development
+      - PORT=4000
+      - DATABASE_URL=postgresql://accountant:dev_password_123@postgres:5432/accountant_mobile_db?schema=public
+      - JWT_SECRET=dev-jwt-secret-change-in-production
+      - APP_NAMESPACE=the-accountant-mobile-dev
+      - CORS_ORIGIN=http://localhost:8000
+      # Redpill AI Configuration (Claude Agent SDK compatible)
+      - ANTHROPIC_AUTH_TOKEN=${REDPILL_API_KEY}
+      - ANTHROPIC_BASE_URL=https://api.redpill.ai
+      - ANTHROPIC_DEFAULT_HAIKU_MODEL=openai/gpt-oss-120b
+      - ANTHROPIC_DEFAULT_OPUS_MODEL=openai/gpt-oss-120b
+      - ANTHROPIC_DEFAULT_SONNET_MODEL=openai/gpt-oss-120b
+      - ANTHROPIC_MODEL=openai/gpt-oss-120b
+      # Legacy Redpill key for signature verification
+      - REDPILL_API_KEY=${REDPILL_API_KEY}
+      # TEE socket (if available on host)
+      - DSTACK_SOCKET_PATH=/var/run/dstack.sock
+      - ENABLE_ATTESTATION_UPLOAD=false
+    volumes:
+      # Mount source for hot reload
+      - ./packages/backend/src:/app/src
+      - ./packages/backend/prisma:/app/prisma
+      # Exclude node_modules from mount
+      - backend_node_modules:/app/node_modules
+      # TEE socket if available
+      - /var/run/dstack.sock:/var/run/dstack.sock:ro
+    networks:
+      - mobile-network
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4000/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+
+  # Web PWA Frontend
+  web:
+    build:
+      context: ./packages/web
+      dockerfile: Dockerfile
+    container_name: accountant-mobile-web
+    ports:
+      - "8000:8000"
+    environment:
+      - NODE_ENV=development
+      - VITE_API_URL=http://localhost:4000
+      - VITE_DEFAULT_PC_URL=http://localhost:8080
+    volumes:
+      # Mount source for hot reload
+      - ./packages/web/src:/app/src
+      - ./packages/web/public:/app/public
+      # Exclude node_modules from mount
+      - web_node_modules:/app/node_modules
+    networks:
+      - mobile-network
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # Database Admin (optional, for debugging)
+  adminer:
+    image: adminer
+    container_name: accountant-mobile-adminer
+    ports:
+      - "8081:8080"
+    environment:
+      - ADMINER_DEFAULT_SERVER=postgres
+      - ADMINER_DESIGN=pepa-linha-dark
+    networks:
+      - mobile-network
+    profiles:
+      - debug
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+networks:
+  mobile-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  backend_node_modules:
+  web_node_modules:

@@ -8,7 +8,7 @@ import {
   Home
 } from 'lucide-react'
 
-type TabId = 'home' | 'sign' | 'verify' | 'contract' | 'pc' | 'audit'
+export type TabId = 'home' | 'sign' | 'verify' | 'contract' | 'pc' | 'audit' | 'connect'
 
 interface BottomNavigationProps {
   activeTab: TabId

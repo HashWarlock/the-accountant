@@ -127,12 +127,12 @@ export async function verifyDeterministicKeys(userId: string): Promise<boolean> 
  */
 export async function createWalletWithAttestation(
   userId: string,
-  operation: 'signup' | 'sign' | 'verify' = 'signup',
-  additionalData?: { message?: string; signature?: string }
+  operation: 'signup' | 'sign' | 'verify' | 'contract_execute' = 'signup',
+  additionalData?: Record<string, unknown>
 ): Promise<DstackWallet> {
   console.log(`\n🔐 [Wallet] Creating wallet with attestation for user: ${userId}`)
   console.log(`📋 [Wallet] Operation: ${operation}`)
-  if (additionalData?.message) {
+  if (additionalData?.message && typeof additionalData.message === 'string') {
     console.log(`📝 [Wallet] Message: ${additionalData.message.substring(0, 50)}...`)
   }
   console.log(`⏰ [Wallet] Start time: ${new Date().toISOString()}`)

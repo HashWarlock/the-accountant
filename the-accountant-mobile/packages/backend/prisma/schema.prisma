@@ -19,10 +19,31 @@ model User {
   passwordHash String?     // Optional bcrypt password hash for username/password auth
   createdAt    DateTime    @default(now())
   auditLogs    AuditLog[]  // One-to-many relationship with audit logs
+  sessions     Session[]   // One-to-many relationship with sessions
 
   @@index([email])
   @@index([userId])
   @@index([address])
+}
+
+model Session {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  walletAddress String   // TEE-derived wallet address for this session
+  sessionPubKey String   // Derived session public key for E2E encryption
+  pcUrl         String?  // Target PC/sandbox URL (optional)
+  status        String   @default("pending") // pending, connected, disconnected, expired
+  deviceInfo    String?  // User-Agent or device identifier
+  socketId      String?  // Current Socket.io connection ID
+  createdAt     DateTime @default(now())
+  expiresAt     DateTime // Session expiration time
+  lastActive    DateTime @default(now())
+
+  @@index([userId])
+  @@index([walletAddress])
+  @@index([status])
+  @@index([expiresAt])
 }
 
 model AuditLog {

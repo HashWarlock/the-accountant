@@ -294,8 +294,10 @@ Bad: "I've thoroughly checked the server and I'm pleased to report that everythi
             const toolResults: any[] = []
 
             for (const toolCall of assistantMessage.tool_calls) {
-              const functionName = toolCall.function.name
-              const functionArgs = JSON.parse(toolCall.function.arguments)
+              // Type assertion for tool call function properties
+              const tcFunction = (toolCall as any).function
+              const functionName = tcFunction.name as string
+              const functionArgs = JSON.parse(tcFunction.arguments as string)
 
               // Call the actual PC API endpoint
               try {
@@ -399,13 +401,13 @@ Bad: "I've thoroughly checked the server and I'm pleased to report that everythi
       }
     } else if (aiProvider === 'anthropic' && anthropic) {
       try {
-        // Define tools for Claude
-        const tools = [
+        // Define tools for Claude with proper literal types
+        const tools: Anthropic.Tool[] = [
           {
             name: 'shell_exec',
             description: 'Execute a shell command on the target PC',
             input_schema: {
-              type: 'object',
+              type: 'object' as const,
               properties: {
                 command: {
                   type: 'string',
@@ -419,7 +421,7 @@ Bad: "I've thoroughly checked the server and I'm pleased to report that everythi
             name: 'file_read',
             description: 'Read the contents of a file',
             input_schema: {
-              type: 'object',
+              type: 'object' as const,
               properties: {
                 file: {
                   type: 'string',
@@ -433,7 +435,7 @@ Bad: "I've thoroughly checked the server and I'm pleased to report that everythi
             name: 'file_write',
             description: 'Write content to a file',
             input_schema: {
-              type: 'object',
+              type: 'object' as const,
               properties: {
                 file: {
                   type: 'string',
@@ -451,7 +453,7 @@ Bad: "I've thoroughly checked the server and I'm pleased to report that everythi
             name: 'jupyter_execute',
             description: 'Execute Python code in Jupyter',
             input_schema: {
-              type: 'object',
+              type: 'object' as const,
               properties: {
                 code: {
                   type: 'string',
@@ -465,7 +467,7 @@ Bad: "I've thoroughly checked the server and I'm pleased to report that everythi
             name: 'browser_screenshot',
             description: 'Take a screenshot of the browser',
             input_schema: {
-              type: 'object',
+              type: 'object' as const,
               properties: {},
             },
           },

@@ -227,20 +227,25 @@ router.post('/verify', verificationRateLimit, async (req, res) => {
         }
       }
     } else {
-      // Find user by recovered address
+      // Find user by recovered address (case-insensitive comparison)
       const user = await prisma.user.findFirst({
         where: {
-          address: {
-            equals: recoveredAddress,
-            mode: 'insensitive'
-          }
+          address: recoveredAddress.toLowerCase()
         },
         select: { userId: true, address: true, email: true }
       });
 
-      if (user) {
+      // Also try original case if not found
+      const userAlt = user || await prisma.user.findFirst({
+        where: {
+          address: recoveredAddress
+        },
+        select: { userId: true, address: true, email: true }
+      });
+
+      if (userAlt) {
         isValid = true;
-        matchedUser = user;
+        matchedUser = userAlt;
       }
     }
 
@@ -272,7 +277,7 @@ router.post('/verify', verificationRateLimit, async (req, res) => {
           recoveredAddress,
         },
         address: matchedUser.address,
-        publicKey: null,
+        publicKey: undefined,
         message,
         signature,
       });
@@ -552,7 +557,7 @@ router.post('/contract/execute', authenticateSession, async (req: AuthRequest, r
     const sig = signature.slice(2); // Remove '0x'
     const r = `0x${sig.slice(0, 64)}` as `0x${string}`;
     const s = `0x${sig.slice(64, 128)}` as `0x${string}`;
-    const v = parseInt(sig.slice(128, 130), 16);
+    const v = BigInt(parseInt(sig.slice(128, 130), 16));
 
     // Create signed transaction
     const signedTx = serializeTransaction(tx, { r, s, v });

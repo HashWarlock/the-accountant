@@ -10,7 +10,9 @@ import { PCControllerMobile } from './components/pc-controller-mobile'
 import { ContractInteraction } from './components/contract-interaction'
 import { AuditLog } from './components/audit-log'
 import { PWAInstallPrompt } from './components/pwa-install-prompt'
-import { BottomNavigation } from './components/bottom-navigation'
+import { BottomNavigation, type TabId } from './components/bottom-navigation'
+import { SessionView, ConnectHandler, isConnectUrl } from './components/mobile'
+import { loadQueuedMessages } from './stores'
 
 // Use relative URLs so Vite proxy handles routing
 const API_BASE_URL = ''
@@ -20,7 +22,8 @@ function App() {
   const [userId, setUserId] = useState<string | null>(null)
   const [sessionToken, setSessionToken] = useState<string | null>(null)
   const [currentNetwork, setCurrentNetwork] = useState<NetworkConfig>(NETWORKS[0])
-  const [currentView, setCurrentView] = useState<'home' | 'sign' | 'verify' | 'contract' | 'pc' | 'audit'>('home')
+  const [currentView, setCurrentView] = useState<TabId>('home')
+  const [useWebSocket, setUseWebSocket] = useState(false) // New: Use WebSocket-based chat
 
   // Initialize from localStorage on mount
   useEffect(() => {
@@ -32,6 +35,14 @@ function App() {
       setSessionToken(storedToken)
       setUserId(storedUserId)
       setWalletAddress(storedWalletAddress)
+    }
+
+    // Load any queued offline messages
+    loadQueuedMessages()
+
+    // Check if we're on a /connect URL
+    if (isConnectUrl()) {
+      setCurrentView('connect')
     }
   }, [])
 
@@ -222,6 +233,21 @@ function App() {
   }
 
   const ActionView = () => {
+    // Handle /connect URL
+    if (currentView === 'connect') {
+      return (
+        <ConnectHandler
+          sessionToken={sessionToken}
+          walletAddress={walletAddress}
+          onBack={() => {
+            setCurrentView('home')
+            // Clear URL parameters
+            window.history.replaceState({}, '', '/')
+          }}
+        />
+      )
+    }
+
     if (currentView === 'sign' && walletAddress) {
       return (
         <div className="space-y-4">
@@ -262,12 +288,23 @@ function App() {
       // Check if mobile viewport
       const isMobile = window.innerWidth < 768
 
+      // Use new WebSocket-based SessionView when enabled
+      if (useWebSocket && sessionToken) {
+        return (
+          <SessionView
+            sessionToken={sessionToken}
+            walletAddress={walletAddress}
+            onBack={() => setCurrentView('home')}
+          />
+        )
+      }
+
       if (isMobile) {
-        // Mobile: Full-screen experience
+        // Mobile: Full-screen experience (legacy REST-based)
         return <PCControllerMobile sessionToken={sessionToken || undefined} />
       }
 
-      // Desktop: Traditional layout
+      // Desktop: Traditional layout (legacy REST-based)
       return (
         <div className="space-y-4">
           <PCControllerChat sessionToken={sessionToken || undefined} />

@@ -52,7 +52,7 @@ export const TerminalComponent = forwardRef<any, TerminalComponentProps>(({ base
         background: '#1e1e1e',
         foreground: '#ffffff',
         cursor: '#ffffff',
-        selection: '#ffffff40',
+        selectionBackground: '#ffffff40',
       },
     })
 

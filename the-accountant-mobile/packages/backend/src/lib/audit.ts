@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client'
 
 export interface AuditLogData {
   userId: string
-  operation: 'signup' | 'sign' | 'verify' | 'key-access'
+  operation: 'signup' | 'sign' | 'verify' | 'key-access' | 'contract_execute'
   attestationQuote?: string
   eventLog?: string
   applicationData?: any
@@ -35,7 +35,7 @@ export async function createAuditLog(data: AuditLogData) {
         attestationChecksum: data.attestationChecksum || null,
         phalaVerificationUrl: data.phalaVerificationUrl || null,
         t16zVerificationUrl: data.t16zVerificationUrl || null,
-        verificationStatus: data.attestationChecksum ? 'pending' : null,
+        verificationStatus: data.attestationChecksum ? 'pending' : undefined,
         quoteUploadedAt: data.attestationChecksum ? new Date() : null
       }
     })
